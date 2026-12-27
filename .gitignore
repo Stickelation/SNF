@@ -9,11 +9,18 @@ node_modules/
 Thumbs.db
 .DS_Store
 
+# Keep local notes and editor settings separate from distribution files.
+*.md
+!/README.md
+.*/
+!/.github/
+/.github/*
+!/.github/CODEOWNERS
+!/.github/workflows/
+
 # Only release assets belong in the public game. Keep studio work local.
 /source/
 /auditions/
-/art/*.md
-/music/Production.md
 /music/week1/
 /music/demos/*.wav
 /tools/*.py

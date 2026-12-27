@@ -1,6 +1,8 @@
 # Saturday Night Frequency · V1
 
-**Open [index.html](index.html), press Enter and pick Story Mode.** Choose Freeplay → Tutorial for a short, no-fail warmup. The game, art gallery and mixer run directly from the local folder in a modern desktop browser. If you download a ZIP, extract the whole folder first.
+[Download the game](https://github.com/Stickelation/SNF/releases/latest) · Extract the entire ZIP and launch `SNF/index.html`.
+
+**Press Enter and pick Story Mode.** Choose Freeplay → Tutorial for a short, no-fail warmup. The game, art gallery and mixer run directly from the local folder in a modern desktop browser.
 
 Music defaults to 70%. Browsers that block autoplay wait for a click or keypress. Press an arrow to stay on the title screen or Enter to go to the menu.
 
