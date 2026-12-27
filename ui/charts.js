@@ -3,12 +3,14 @@
 // mix keeps swung sixteenths, pickups and sustained vowels on the record.
 const Charts = ((takes)=>{
   const rate=48000;
-  const artists={air:'Dead Air',flux:'Flux',vox:'Madame Vox',zip:'Zip'};
+  const artists={air:'Dead Air',flux:'Flux',vox:'Madame Vox',zip:'Zip',
+    roxy:'Roxy Roll',jaw:'Ripjaw',luma:'Luma'};
   const list=takes.map(({events,sections,...song})=>({...song,
     sections:sections.map(([frame,name])=>({t:frame/rate,name})),
     duration:song.samples/rate, hits:events.filter(e=>e[2]).length}));
   const order='LDURLRLDURUDLRDL';
-  const tonic={hot:5,zero:0,sign:2,turn:4,rail:7,red:10,velvet:9,flash:6,encore:5};
+  const tonic={hot:5,zero:0,sign:2,turn:4,rail:7,red:10,velvet:9,flash:6,encore:5,
+    lace:2,bank:7,overtime:4,salt:4,cut:11,undertow:2,dream:0,moon:5,glow:9};
   const contours=[
     [0,0,1,1,1,2,2,3,2,2,1,0],
     [0,1,1,1,2,2,1,3,0,1,3,1],
@@ -22,6 +24,8 @@ const Charts = ((takes)=>{
     const gap=last?n.t-last.t:Infinity;
     const interval=(n.pitch-tonic[chart.id]+12)%12;
     let key=contours[level][interval];
+    // Send the high rebound in Bank Shot back to the left hand.
+    if(chart.id==='bank' && level===1 && interval===10)key=0;
     if(level===2 && Math.floor(n.tick/32)%2)key=3-key;
     const available=lane=>part.slice(-4).every(p=>p.lane!==lane || n.t-p.end>.158);
     const candidates=[0,1,2,3].filter(available);
