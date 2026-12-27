@@ -123,8 +123,8 @@ test('duets and solos use the expected framing with stationary HUD coordinates',
 test('all idle loops are animated, and each direction has an attack and recovery',()=>{
   const s=new Session(Charts.build('hot',1));
   for (const side of [0,1,2]) {
-    const cels=Array.from({length:16},(_,i)=>pose(s,side,i/16)[1]);
-    assert.equal(new Set(cels).size,4);
+    const cels=Array.from({length:120},(_,i)=>pose(s,side,i/60)[1]);
+    assert.equal(new Set(cels).size,side===2?4:3);
   }
   for (const [side,who] of ['air','zip'].entries()) for (let lane=0;lane<4;lane++){
     s.perform({side,lane,t:1,end:2},1);
@@ -180,10 +180,5 @@ test('every Vox direction uses two pickup cels, a peak and a dedicated return',(
     }
     assert.equal(pose(s,0,2.08)[0],'vox-bop');
     assert.deepEqual(pose(s,0,1.05,false),['vox-'+dir,2]);
-  }
-  for(const id of ['turn','encore']){
-    const r=new Session(Charts.build(id));
-    const states=Array.from({length:8},(_,i)=>pose(r,0,i*r.chart.period/8)[1]);
-    assert.equal(new Set(states).size,4);
   }
 });

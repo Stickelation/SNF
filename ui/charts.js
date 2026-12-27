@@ -70,6 +70,17 @@ const Charts = ((takes)=>{
     }
     return cues;
   }
+  // Merge the two recorded parts. A held vowel on either side covers any
+  // shorter notes inside it. Only a subsequent note can close a break.
+  function breaks(notes) {
+    const gaps=[];
+    let stop=0;
+    for(const n of notes){
+      if(stop && n.frame-stop>=2*rate)gaps.push({start:stop/rate,end:n.t});
+      stop=Math.max(stop,n.stop);
+    }
+    return gaps;
+  }
   function build(id,level=1){
     const song=list.find(s=>s.id===id);
     if(!song||![0,1,2].includes(level))throw Error('Unknown chart');
@@ -82,8 +93,9 @@ const Charts = ((takes)=>{
       parts[side].push(n);chart.notes.push(n);
     }
     chart.cues=framing(chart);
+    chart.breaks=breaks(chart.notes);
     return chart;
   }
-  return {list,build,rate,artists};
+  return {list,build,rate,artists,breaks};
 })(typeof module!=='undefined'?require('./score.js'):Performances);
 if (typeof module!=='undefined') module.exports=Charts;

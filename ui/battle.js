@@ -54,7 +54,10 @@ const Battle = (() => {
 
     perform(n,at,grade=0) {
       const until=n.voicedUntil ? Math.max(at+.074,n.voicedUntil) : Math.max(at+this.chart.period*.48,n.end);
-      const cue={at,until,lane:n.lane,grade};
+      // A sixteenth at 180 BPM is only 83 ms. On fast runs show the
+      // direction immediately instead of flashing through three pickups.
+      const quick=n.voicedUntil-n.t<.14;
+      const cue={at,until,lane:n.lane,grade,quick};
       this.singer[n.side]=cue;
       this.lights[n.side][n.lane]={...cue,until:Math.max(n.end,at+.108)};
     }
@@ -147,12 +150,30 @@ const Battle = (() => {
     }
   }
 
-  function pose(session,side,t,motion=true) {
-    const beat=t/session.chart.period, phase=beat-Math.floor(beat);
-    if (side===2) {
-      const i=Math.floor(((beat%2+2)%2)*4);
-      return ['vee-bop',motion?[2,0,1,0,2,0,3,0][i]:0];
+  // At faster tempos, nod on the backbeat. Measure from the song clock so
+  // seeking or dropping a frame never restarts the dance or changes a note.
+  const groovePeriod=chart=>chart.period*(chart.period<.5?2:1);
+  const lag=[0,.038,.065];
+  function idleFrame(chart,side,t) {
+    const step=groovePeriod(chart);
+    const beat=(t-lag[side])/step;
+    const cycle=Math.floor(beat), phase=beat-cycle;
+    if(side===2){
+      // Reach each side once, then settle through the middle on the next dip.
+      return cycle%2 ? (phase<.32?0:3) : (phase<.32?2:1);
     }
+    // Hold the upright drawing across the offbeat. The first drawing on
+    // these sheets is a deep squat, well below a resting nod. Use the
+    // nearest in-between on either side of a shallow accent instead.
+    const air=!side && chart.rival==='air';
+    const shoulder=air?3:1, dip=air?1:3;
+    const distance=Math.min(phase,1-phase);
+    if(distance>.23)return 2;
+    if(distance<.077 && (Math.round(beat)+side)%2===0)return dip;
+    return shoulder;
+  }
+  function pose(session,side,t,motion=true) {
+    if (side===2)return ['vee-bop',motion?idleFrame(session.chart,side,t):0];
     const who=side?'zip':session.chart.rival||'air';
     let cue=session.singer[side];
     if (side && session.failed) return ['zip-flub',3];
@@ -168,16 +189,17 @@ const Battle = (() => {
     if (who==='vox' && cue.lane>=0 && t>=cue.at && t<cue.until+(motion?.064:0)){
       const attack=Math.min(.082,(cue.until-cue.at)*.42);
       const age=t-cue.at;
-      const index=!motion?2:t>=cue.until?3:age<attack*.42?0:age<attack?1:2;
+      const index=!motion||cue.quick?2:t>=cue.until?3:age<attack*.42?0:age<attack?1:2;
       return ['vox-'+['left','down','up','right'][cue.lane],index];
     }
     if (cue.lane>=0 && t>=cue.at && t<cue.until) {
       if (cue.miss) return ['zip-flub',cue.cel];
-      const wind=motion && t-cue.at<.038;
+      const wind=motion && !cue.quick && t-cue.at<.038;
       return [who+(wind?'-wind':'-notes'),cue.lane];
     }
-    if (motion && !cue.miss && cue.lane>=0 && t>=cue.until && t<cue.until+.064) return [who+'-wind',cue.lane];
-    return [who+'-bop',motion?Math.floor(phase*4):1];
+    if (motion && !cue.miss && cue.lane>=0 && t>=cue.until && t<cue.until+.064)
+      return [who+(cue.quick?'-notes':'-wind'),cue.lane];
+    return [who+'-bop',motion?idleFrame(session.chart,side,t):1];
   }
 
   function camera(chart,t,motion=true) {
@@ -196,11 +218,13 @@ const Battle = (() => {
     // This curve has zero slope at either end without stalling mid-pan.
     const wide=move?.swap?16*u*u*(1-u)*(1-u):0;
     const pan=center[from]+(center[to]-center[from])*ease-(center[from]+center[to])*.5*wide;
-    const accent=(Math.floor(t/chart.period)%4===0?.019:.007)*pulse**4;
+    // Smooth out the camera's downbeat instead of snapping the whole cast
+    // forward every time an arrow flashes.
+    const accent=.012*((1+Math.cos(Math.PI*t/(2*chart.period)))/2)**6;
     const zoom=punch[from]+(punch[to]-punch[from])*ease-.15*wide+accent;
     const focus=move&&t+1/48000<move.t?from:to;
     return {focus,pan,zoom,pulse};
   }
-  return {Session,pose,camera};
+  return {Session,pose,camera,groovePeriod};
 })();
 if (typeof module!=='undefined') module.exports=Battle;
