@@ -82,7 +82,9 @@ test('handoffs fit both performers on the beat and keep each active singer in fr
     function fits(side,t){
       const {pan,zoom}=Battle.camera(chart,t);
       const [left,right,top,bottom]=bounds[side];
-      const gap=Math.min(800+pan+left*zoom,800-pan-right*zoom,494+top*zoom,406-bottom*zoom);
+      const {slide,lift}=side?{slide:0,lift:0}:Stage.placement(chart,t);
+      const gap=Math.min(800+pan+(left+slide)*zoom,800-pan-(right+slide)*zoom,
+        494+(top-lift)*zoom,406-(bottom-lift)*zoom);
       assert.ok(gap>=24,song.name+' side '+side+' at '+t+' margin '+gap);
     }
     let end=-Infinity;
