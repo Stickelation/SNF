@@ -1,6 +1,8 @@
-# Saturday Night Frequency
+# Saturday Night Frequency · V1
 
-**Open [index.html](index.html), press Enter and pick Story Mode.** Choose Freeplay → Tutorial for a short, no-fail warmup. The game, art gallery and mixer run directly from the local folder in a modern desktop browser. If you download a ZIP, extract the whole folder first.
+[Download the game](https://github.com/Stickelation/SNF/releases/latest) · Extract the entire ZIP and launch `SNF/index.html`.
+
+**Press Enter and pick Story Mode.** Choose Freeplay → Tutorial for a short, no-fail warmup. The game, art gallery and mixer run directly from the local folder in a modern desktop browser.
 
 Music defaults to 70%. Browsers that block autoplay wait for a click or keypress. Press an arrow to stay on the title screen or Enter to go to the menu.
 
@@ -27,6 +29,8 @@ Play as **Zip** on the four right-hand lanes. The rival sings first on the left.
 | 3 | [Encore](soundcheck.html#encore) · [WAV](music/set3/03-Encore.wav) · [MP3](music/set3/03-Encore.mp3) | Disco arena | 160 | 1:40.5 | 278 | 292 | 34 |
 
 The campaign runs 14 minutes and 25.5 seconds before count-ins. The [tutorial](music/set1/Tutorial.wav) has its own recorded exchange, with 16 notes on each side. A hold counts as one note. All difficulties follow the same recorded syllables. Easy favors alternating hands. Normal follows pitch changes. Hard changes patterns more often and tightens the timing window.
+
+When **BREAK!** appears, the band keeps playing and both singers rest. Leave your keys up and watch for the next arrows. The sign clears before they enter the lanes. Short gaps pass without a sign, especially on Easy where notes start scrolling earlier.
 
 ## Controls
 
@@ -79,7 +83,7 @@ Open [portraits.html](portraits.html) to explore seven concept loops. Use ← �
 | [Flux](art/stage/flux-bop.png) | [Pickup drawings](art/stage/flux-wind.png) · [Singing poses](art/stage/flux-notes.png) |
 | [Madame Vox](art/concepts/04-madame-vox.png), Vee’s mom | [Power trip](art/portraits/loops/madame-vox.gif) · [Slowed directional loop](art/showcase/Madame-Vox.gif) · [Corrected singing poses](art/concepts/05-vox-notes.png) |
 
-The gallery cut-ins stay separate from the game. Each performer has four idle drawings timed to the song. Zip, Flux and Dead Air use a pickup and a peak drawing for each direction. Madame Vox uses four drawings per direction, including a dedicated recovery. Her microphone stays on screen right. Vee bounces over a two-beat cycle.
+The gallery cut-ins stay separate from the game. In play, Zip and the rival hold their upright poses between shallow dips. Vee sways from side to side on the radio. Above 120 BPM the cast moves at half tempo. Quick syllables go straight to the singing pose. Longer notes use pickup and recovery drawings, with four drawings per direction for Madame Vox.
 
 During a solo the camera follows the singer. When the singers trade lines it passes through a wider shot on the handoff beat, keeping both performers in frame for the first note. It stays wide for a duet. Short gaps within a phrase keep the current shot. The two-beat framing follows the recorded take even when the player misses. Note targets, ratings and the score stay fixed to the screen.
 

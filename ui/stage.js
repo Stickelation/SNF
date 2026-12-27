@@ -57,6 +57,8 @@ const Stage = ((battle) => {
     'faces':[[25,139,643,677],[659,62,1222,656],[29,725,622,1207],[663,798,1217,1172]]
   };
   const floor=746,target=107,left=157,step=154,shift=824;
+  const entry=844;
+  const scrollSpeed=chart=>[426,558,690][chart.level]*Math.min(1.23,Math.sqrt(chart.bpm/110));
   // Stage positions and shadow radii by side. Camera tests share these marks.
   const marks=[[343,floor,175],[1257,floor,205],[800,697,188]];
   const laneX=(side,lane)=>left+shift*side+step*lane;
@@ -310,8 +312,8 @@ const Stage = ((battle) => {
 
   const keyName=k=>({Comma:',',Period:'.',Semicolon:';',Slash:'/'}[k]||k.replace(/^Key|^Digit|^Arrow/,'').toUpperCase());
   function pads(c,run,prefs) {
-    const t=run.time, level=run.chart.level;
-    const speed=[426,558,690][level]*Math.min(1.23,Math.sqrt(run.chart.bpm/110));
+    const t=run.time;
+    const speed=scrollSpeed(run.chart);
     const help=t<0 || run.chart.id==='tutorial';
     const standard=prefs.keys.every((k,i)=>k===['ArrowLeft','ArrowDown','ArrowUp','ArrowRight'][i]);
     c.save();c.beginPath();c.rect(0,0,1600,784);c.clip();
@@ -341,7 +343,7 @@ const Stage = ((battle) => {
     }
     for(const n of run.notes){
       const y=target+(n.t-t)*speed;
-      if(y>=844)break;
+      if(y>=entry)break;
       if(y< -62 || n.state==='hit' || n.state==='held') continue;
       c.globalAlpha=cap((828-y)/115)*(n.state==='miss'?.25:1);
       arrow(c,laneX(n.side,n.lane),y,n.lane,'note');
@@ -350,6 +352,53 @@ const Stage = ((battle) => {
     c.restore();
   }
 
+  // Give the last singer time to settle. Clear the sign before an arrow
+  // can appear, including the longer approach on Easy. Skip brief flashes.
+  function breakAt(chart,t) {
+    const gap=chart.breaks.find(b=>t>=b.start && t<b.end);
+    if(!gap)return null;
+    const start=gap.start+.16,end=gap.end-(entry-target)/scrollSpeed(chart);
+    if(end-start<.6 || t<start || t>=end)return null;
+    return {start,end};
+  }
+
+  // Hand-cut lettering in the same ink and offset shadow as the count-in.
+  // Each counter is a separate shape so the silhouette stays crisp at any scale.
+  const sign=[
+    [[-4,7,35,-4,49,6,45,24,36,31,50,36,44,57,2,75,6,23],
+      [18,17,32,12,31,20,17,28],[16,41,33,35,30,46,15,54]],
+    [[46,10,82,0,97,12,89,32,76,39,94,59,76,70,62,47,59,64,44,72,51,25],
+      [68,17,82,13,77,25,65,32]],
+    [[96,13,135,1,132,19,112,24,110,31,129,26,126,41,108,47,107,54,131,45,128,61,88,74]],
+    [[124,73,151,12,169,-5,183,61,166,71,164,55,146,61,142,69],
+      [151,46,160,23,162,41]],
+    [[179,11,199,3,195,27,221,0,235,10,205,35,227,61,207,73,191,47,187,65,171,73,183,24]],
+    [[222,48,237,-6,257,0,235,46]],[[218,70,221,55,236,51,233,67,221,74]]
+  ];
+  function breakSign(c,cue,t,motion) {
+    // Stay between the inner arrows and above Vee, including the tall
+    // side pose during the camera move on Third Rail.
+    const ink='#0c0816', scale=.88;
+    c.save();c.translate(797,151);c.rotate(-.044);
+    if(motion){
+      const enter=cap((t-cue.start)/.115);
+      c.globalAlpha=Math.min(enter,cap((cue.end-t)/.14));
+      const pop=1+.045*(1-enter)**2;c.scale(pop,pop);
+    }
+    c.scale(scale,scale);c.transform(1,0,-.06,1,-123,-33);
+    const paint=c.createLinearGradient(0,0,0,66);
+    paint.addColorStop(0,'#fff');paint.addColorStop(.5,'#fff');
+    paint.addColorStop(.51,'#acfcff');paint.addColorStop(1,'#26e9ff');
+    for(const [dy,face,width] of [[9,ink,14],[0,ink,13],[8,'#fe3496',4],[0,paint,4]]){
+      c.save();c.translate(0,dy);
+      for(const [outline,...holes] of sign){
+        poly(c,outline,face,ink,width);
+        for(const hole of holes)poly(c,hole,ink);
+      }
+      c.restore();
+    }
+    c.restore();
+  }
   function feedback(c,imgs,run,prefs) {
     const t=run.time, beat=t/run.chart.period;
     if (t<0) {
@@ -360,6 +409,11 @@ const Stage = ((battle) => {
         c.save();c.globalAlpha=cap((1-phase)*4);
         sticker(c,imgs,'count',index,800,414,size);c.restore();
       }
+      return;
+    }
+    const cue=breakAt(run.chart,t);
+    if(cue && !run.failed){
+      breakSign(c,cue,t,prefs.motion);
       return;
     }
     const v=run.verdict;
@@ -421,6 +475,6 @@ const Stage = ((battle) => {
     status(c,imgs,run,prefs,song,cam);
     c.restore();
   }
-  return {files,cels,marks,draw,performer,laneX,sticker,needed,load};
+  return {files,cels,marks,draw,performer,laneX,sticker,needed,load,breakAt,scrollSpeed};
 })(typeof module!=='undefined'?require('./battle.js'):Battle);
 if(typeof module!=='undefined') module.exports=Stage;
