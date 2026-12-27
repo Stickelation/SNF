@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolve, sep } from 'node:path';
-import { tracks, silentParts, silentCues } from './silent-tracks.mjs';
+import { tracks, silentParts, silentCues, readParts } from './silent-tracks.mjs';
 
 if(process.argv.includes('--lossless')){
   const {prepare}=await import('./silent-flac.mjs');
@@ -42,13 +42,21 @@ const read = name => readFileSync(fileURLToPath(new URL(name,root)));
 
 const snapshot = process.argv.includes('--compare') && new Map([...files].map(name=>[name,read(name)]));
 const server = createServer((req,res)=>{
+  res.setHeader('X-Content-Type-Options','nosniff');
+  res.setHeader('Cross-Origin-Resource-Policy','same-origin');
+  if(req.headers.host!=='127.0.0.1:'+server.address().port){
+    res.writeHead(403);res.end();return;
+  }
+  if(req.method!=='GET'&&req.method!=='HEAD'){
+    res.writeHead(405,{Allow:'GET, HEAD'});res.end();return;
+  }
   const url = req.url.split('?')[0];
   const frozen = snapshot && url.startsWith('/pear/');
   const name = (frozen || (snapshot && url.startsWith('/plum/')) ? url.slice(6) : url.slice(1)) || 'index.html';
   const track = tracks.get(name);
-  const pack=silentParts.get(name),cue=silentCues.get(name);
+  const pack=readParts(name),cue=silentCues.get(name);
   if (!track && !pack && !cue && !files.has(name)) { res.writeHead(404); res.end(); return; }
-  const data = track || pack?.() || cue || (frozen ? snapshot.get(name) : read(name));
+  const data = track || pack || cue || (frozen ? snapshot.get(name) : read(name));
   const range = req.headers.range?.match(/^bytes=(\d+)-(\d*)$/);
   const start = Number(range?.[1]||0), end = Math.min(Number(range?.[2]||(data.length-1)),data.length-1);
   if (start>end) { res.writeHead(416,{'Content-Range':'bytes */'+data.length}); res.end(); return; }

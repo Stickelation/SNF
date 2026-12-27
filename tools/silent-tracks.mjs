@@ -46,10 +46,15 @@ for(const song of Charts.list) {
   tracks.set(song.src,zero);
   tracks.set(song.src.replace('.wav','.mp3'),zero);
   tracks.set(song.countIn,silence(240/song.bpm));
-  silentParts.set(song.src.replace('.wav','.parts.js'),()=>{
-    const wav=zero.toString('base64');
-    return Buffer.from('Soundcheck.receive('+JSON.stringify(song.id)+','+JSON.stringify([wav,wav,wav])+');\n');
-  });
+  silentParts.set(song.src.replace('.wav','.parts.js'),{id:song.id,wave:zero});
+}
+// A request can select data only. Encode the large WAV scripts lazily so
+// the preview does not keep three base64 copies of every song in memory.
+export function readParts(name){
+  const part=silentParts.get(name);
+  if(!part||Buffer.isBuffer(part))return part;
+  const wav=part.wave.toString('base64');
+  return Buffer.from('Soundcheck.receive('+JSON.stringify(part.id)+','+JSON.stringify([wav,wav,wav])+');\n');
 }
 for (const wave of tracks.values()) {
   if (wave.subarray(44).some(byte=>byte!==0)) throw new Error('Refusing to serve audible samples');

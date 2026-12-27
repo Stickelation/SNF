@@ -50,13 +50,13 @@ test('each count-in is exactly four beats and has a pickup on each beat',()=>{
 });
 
 test('listening desk includes only silent WAVs in preview mode',async()=>{
-  const {silentParts,tracks}=await import('../tools/silent-tracks.mjs');
+  const {silentParts,tracks,readParts}=await import('../tools/silent-tracks.mjs');
   assert.equal(silentParts.size,19);
+  assert.equal(readParts('missing.parts.js'),undefined);
   for(const song of Charts.list){
     const name=song.src.replace('.wav','.parts.js');
-    const load=silentParts.get(name);
-    assert.ok(load);
-    const script=load().toString('utf8'),prefix='Soundcheck.receive("'+song.id+'",';
+    assert.equal(typeof silentParts.get(name),'object');
+    const script=readParts(name).toString('utf8'),prefix='Soundcheck.receive("'+song.id+'",';
     assert.ok(script.startsWith(prefix)&&script.endsWith(');\n'));
     const channels=JSON.parse(script.slice(prefix.length,-3));
     assert.equal(channels.length,3);

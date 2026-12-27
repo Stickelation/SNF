@@ -6,6 +6,24 @@ __pycache__/
 node_modules/
 .venv/
 .env*
+# Keep local credentials, signing material and diagnostic output private.
+.npmrc
+.pypirc
+.netrc
+_netrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa
+id_ed25519
+credentials*.json
+client_secret*.json
+service-account*.json
+secrets/
+*.log
 Thumbs.db
 .DS_Store
 

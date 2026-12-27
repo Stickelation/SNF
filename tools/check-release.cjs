@@ -22,6 +22,13 @@ function asset(ref){
 function links(file){
   asset(file);
   let text=read(file);
+  if(website&&file.endsWith('.html')){
+    const policy=text.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/);
+    assert.ok(policy&&policy.index<text.search(/<(?:script|link)\b/),file+' policy must precede resources');
+    assert.ok(policy[1].includes("default-src 'none'")&&policy[1].includes("script-src 'self'"),file);
+    assert.doesNotMatch(policy[1],/unsafe-|\*|https?:|data:|blob:/);
+    assert.ok(text.includes('<meta name="referrer" content="no-referrer">'),file);
+  }
   if(website&&file.endsWith('.html')&&file!=='pose-lab.html'){
     const url=home+(file==='index.html'?'':file);
     const canonical='<link rel="canonical" href="'+url+'">';

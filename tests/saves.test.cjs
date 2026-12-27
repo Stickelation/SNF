@@ -66,3 +66,46 @@ test('blocked browser storage keeps session bests without claiming a permanent s
   assert.equal(a.save(),false);
   assert.equal(a.clear(),false);
 });
+
+test('only valid settings and score keys survive a damaged local save',()=>{
+  const env=browser();
+  const bindings=['KeyD','KeyF','KeyJ','KeyK'];
+  const standard=()=>({...defaults(),keys:bindings,offset:0,dj:0,name:'PLAYER'});
+  env.localStorage.setItem('snf.radio.1',JSON.stringify({
+    keys:['KeyF','KeyF','ArrowDown','unrecognized" key'],name:' Zip #1! ',
+    level:4,offset:1e7,lastVolume:200,dj:-1
+  }));
+  const invalid={['__proto__']:{score:99},constructor:{},unrelated:{}};
+  env.localStorage.setItem('snf.records.1',JSON.stringify({
+    best:{...invalid,'live-hot-1':{score:950,accuracy:95.25},'live-sign-0':{score:1.5}},
+    weeks:{...invalid,'live-0-1':4200}
+  }));
+  const a=Saves.open(env,standard);
+  assert.deepEqual(a.data.keys,bindings);
+  assert.equal(a.data.name,'ZIP 1');
+  assert.equal(a.data.level,1);
+  assert.equal(a.data.dj,0);
+  assert.equal(a.data.offset,200);
+  assert.equal(a.data.lastVolume,100);
+  assert.deepEqual(a.data.best,{'live-hot-1':{score:950,accuracy:95.25},'live-sign-0':{score:0,accuracy:0}});
+  assert.deepEqual(a.data.weeks,{'live-0-1':4200});
+  assert.equal(Object.getPrototypeOf(a.data.best),Object.prototype);
+  env.localStorage.setItem('snf.records.1',JSON.stringify({best:invalid,weeks:invalid}));
+  a.sync({key:'snf.records.1'});
+  assert.equal(Object.getPrototypeOf(a.data.best),Object.prototype);
+  assert.equal(a.data.best['live-hot-1'].score,950);
+});
+
+test('rebinding and restoring controls accept the same four distinct keys',()=>{
+  const env=browser(),read=keys=>{
+    env.localStorage.setItem('snf.radio.1',JSON.stringify({keys}));
+    return Saves.open(env,defaults).data.keys;
+  };
+  for(const keys of [['Digit4','ArrowRight','Space','KeyA'],['Period','Slash','Comma','Semicolon']]){
+    assert.ok(keys.every(Saves.isBinding));
+    assert.deepEqual(read(keys),keys);
+  }
+  assert.deepEqual(read(['KeyA','KeyB','KeyC','KeyC']),[]);
+  assert.deepEqual(read(['KeyD','KeyF','KeyJ','unknown"']),[]);
+  assert.deepEqual(read(['KeyD','KeyF','KeyJ',['KeyK']]),[]);
+});

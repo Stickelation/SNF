@@ -30,6 +30,6 @@ export function prepare(tracks){
       cache.set(song.samples,JSON.stringify([flac(song.samples,2),mono,mono]));
     }
     const data=Buffer.from('Soundcheck.receive('+JSON.stringify(song.id)+','+cache.get(song.samples)+');\n');
-    tracks.set(song.src.replace('.wav','.parts.js'),()=>data);
+    tracks.set(song.src.replace('.wav','.parts.js'),data);
   }
 }
