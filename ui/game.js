@@ -239,7 +239,7 @@ function preference(dir){
   save();settings();bounce($('.settings .chosen'));
 }
 function setName(){
-  data.name=$('.settings input').value.replace(/[^a-zA-Z0-9 _-]/g,'').trim().toUpperCase()||'PLAYER';
+  data.name=Saves.playerName($('.settings input').value);
   save();setSub('root',2);
 }
 function option(){
@@ -266,7 +266,7 @@ function option(){
 }
 function bind(code){
   if(code==='Escape'){binding=-1;settings();return;}
-  if(!/^(Key[A-Z]|Digit[0-9]|Arrow(Left|Right|Up|Down)|Space|Semicolon|Comma|Period|Slash)$/.test(code)){
+  if(!Saves.isBinding(code)){
     send('Choose a letter, digit, arrow or Space.');return;
   }
   const used=data.keys.indexOf(code);
