@@ -11,6 +11,7 @@ CONTENT = (
     "art/portraits/*.css", "art/portraits/loops/*.gif", "music/menu/*.wav",
     "music/menu/*.mp3", "music/demos/*.mp3", "music/effects/Needle.wav",
     "art/showcase/Madame-Vox.gif", "art/showcase/Afterglow.png", "art/showcase/Roller-Rink.png",
+    "art/showcase/Signature-Poses.png",
     *(f"music/set{i}/*.{ext}" for i in range(1, 7) for ext in ("wav", "mp3", "parts.js"))
 )
 PLAY = """SATURDAY NIGHT FREQUENCY    /    SIX WEEKS
@@ -50,9 +51,10 @@ WAV and MP3 save the full mix. Choose a part and use the WAV button beside
 the selector for an individual stem or a split A/B track. Keep the .parts.js
 files in place. They contain the three lossless channels for each song.
 
-Choose Arts from the main menu for portraits, concepts, stages and extras.
-Use Up and Down to switch albums, Left and Right to browse. Click an image
-to enlarge it. You can also step through eleven loops in portraits.html.
+Choose Arts > Poses to see the cast in motion. Click a direction to freeze
+that pose. Use Left and Right to compare singers or Play to resume.
+Choose Vee to see her sway and break routine. Click an image to enlarge it.
+Up and Down switch albums. You can also view eleven loops in portraits.html.
 The earlier pose-lab.html includes the first two short demo recordings.
 """
 

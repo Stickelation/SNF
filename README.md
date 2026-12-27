@@ -1,4 +1,4 @@
-# Saturday Night Frequency · V1.2
+# Saturday Night Frequency · V1.3
 
 [Download the game](https://github.com/Stickelation/SNF/releases/latest) · Extract the entire ZIP and launch `SNF/index.html`.
 
@@ -6,9 +6,11 @@
 
 Music defaults to 70%. Browsers that block autoplay wait for a click or keypress. Press an arrow to stay on the title screen or Enter to go to the menu.
 
-[Hear the 18 songs in Soundcheck](soundcheck.html) · [Arts](index.html#arts) · Silent previews [Weeks 1–3](art/showcase/Three-Weeks.gif) and [Weeks 4–6](art/showcase/Second-Tour.gif)
+[Hear the 18 songs in Soundcheck](soundcheck.html) · [Arts](index.html#arts) · [Compare the rivals](art/showcase/Signature-Poses.png) · Silent previews [Weeks 1–3](art/showcase/Three-Weeks.gif) and [Weeks 4–6](art/showcase/Second-Tour.gif)
 
-![Roxy Roll on skates, Ripjaw on the storm pier and Luma under the eclipse](art/showcase/Second-Tour.gif)
+![Rival poses for all six weeks, from idle through left, down, up and right](art/showcase/Signature-Poses.png)
+
+Open **Arts → Poses** in the game to watch a performance. Click a direction to freeze it, then use ← → to compare that move across singers. Press the play button to resume. Select Vee for her radio sway and break routine.
 
 ## Six weeks
 
@@ -17,9 +19,9 @@ Play as **Zip** on the four right-hand lanes. The rival sings first on the left.
 1. **Dead Air** takes over a pirate station. Bass guitar, breakbeats and a low baritone lead up to a double-time battle on the tower.
 2. **Flux** hijacks a night train. The high, clipped **Pixel Pop** voice rides a swinging beat on the platform and races through the tunnel.
 3. **Madame Vox** takes the headline slot. With **Marquee**, Vee’s mom belts over disco brass and carries a wide vibrato into the 160 BPM duet.
-4. **Roxy Roll** skates from a sunny roller disco to a packed derby. Pick up her short syncopated calls and carry them over the bass line.
-5. **Ripjaw** brings a low growl to the pier. The surf guitars turn heavier as the storm closes in.
-6. **Luma** leads a midnight show through the garden and observatory. Follow her high, ringing phrases into the final eclipse.
+4. **Roxy Roll** keeps her **Original** voice. Match her short, syncopated calls as she skates from a sunny roller disco to a packed derby.
+5. **Ripjaw** brings the low growl of **Deep End** to the pier. The surf guitars turn heavier as the storm closes in.
+6. **Luma** takes the **Aurora** voice from the moon garden to the observatory. Follow her ringing soprano into the final eclipse.
 
 | Week | Song | Stage | BPM | Time | Rival notes | Zip notes | Zip holds |
 | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -81,7 +83,7 @@ Press **V** in Freeplay or click the record sleeve to open [Soundcheck](soundche
 - Freeplay includes every song, the tutorial and Random. Scroll, swipe or use ↑ ↓ to browse. Press F to favorite a track, use the bracket keys to filter, or press Tab to switch DJ.
 - In Options → Controls, choose a direction, press Enter and tap a key. Existing bindings swap places. Custom bindings replace the two default layouts. Reset Keys restores both.
 - Options → Preferences also sets volume and motion. Turning motion off keeps the stage wide and removes the idle bounce. Note cues stay active.
-- In [Arts](index.html#arts), use ↑ ↓ to switch between Portraits, Concepts, Stages and Extras. Use ← → to browse. Click a piece to enlarge it, or save the art with the buttons below. The [roller rink](art/showcase/Roller-Rink.png) and [eclipse](art/showcase/Afterglow.png) come to life in the viewer.
+- In [Arts](index.html#arts), use ↑ ↓ to switch between Portraits, Poses, Concepts, Stages and Extras. Use ← → to browse. Click a piece to enlarge it, or save the art with the buttons below. The [roller rink](art/showcase/Roller-Rink.png) and [eclipse](art/showcase/Afterglow.png) come to life in the viewer.
 
 Every clear saves your best score and accuracy for that song and difficulty, including the individual songs in Story Mode. Finish the third song to save your week total. Reopen the game at the same address in the same browser profile to see your records. If the browser blocks local storage, the results say **Session only**. Existing scores, settings and favorites carry forward. Clear Save Data asks for confirmation and only changes SNF’s local data.
 
@@ -91,16 +93,18 @@ Open [portraits.html](portraits.html) to explore eleven concept loops. Use ← �
 
 | Character | Art |
 | --- | --- |
-| [Zip](art/concepts/01-zip.png) | [Victory lap](art/portraits/loops/zip-victory.gif) · [Dead signal](art/portraits/loops/zip-static.gif) · [Mic check](art/portraits/loops/zip-solo.gif) |
-| [Vee](art/concepts/03-vee.png) | [Side eye](art/portraits/loops/vee-cool.gif) · [Air kisses](art/portraits/loops/vee-hearts.gif) |
-| [Dead Air](art/concepts/02-dead-air.png) | [Hot seat](art/portraits/loops/dead-air.gif) |
+| [Zip](art/concepts/01-zip.png) | [Victory lap](art/portraits/loops/zip-victory.gif) · [Dead signal](art/portraits/loops/zip-static.gif) · [Mic check](art/portraits/loops/zip-solo.gif) · [Holds](art/stage/zip-sustain.png) |
+| [Vee](art/concepts/03-vee.png) | [Side eye](art/portraits/loops/vee-cool.gif) · [Air kisses](art/portraits/loops/vee-hearts.gif) · [Break](art/stage/vee-break.png) |
+| [Dead Air](art/concepts/02-dead-air.png) | [Hot seat](art/portraits/loops/dead-air.gif) · [Singing poses](art/stage/air-notes.png) |
 | [Flux](art/stage/flux-bop.png) | [Hats off](art/portraits/loops/flux.gif) · [Pickup drawings](art/stage/flux-wind.png) · [Singing poses](art/stage/flux-notes.png) |
-| [Madame Vox](art/concepts/04-madame-vox.png), Vee’s mom | [Power trip](art/portraits/loops/madame-vox.gif) · [Slowed directional loop](art/showcase/Madame-Vox.gif) · [Corrected singing poses](art/concepts/05-vox-notes.png) |
+| [Madame Vox](art/concepts/04-madame-vox.png), Vee’s mom | [Power trip](art/portraits/loops/madame-vox.gif) · [Slowed directional loop](art/showcase/Madame-Vox.gif) · [Singing poses](art/concepts/05-vox-notes.png) |
 | [Roxy Roll](art/stage/roxy-bop.png) | [One wheel](art/portraits/loops/roxy.gif) · [Singing poses](art/stage/roxy-notes.png) |
 | [Ripjaw](art/stage/jaw-bop.png) | [All teeth](art/portraits/loops/jaw.gif) · [Singing poses](art/stage/jaw-notes.png) |
 | [Luma](art/stage/luma-bop.png) | [Wishing star](art/portraits/loops/luma.gif) · [Singing poses](art/stage/luma-notes.png) |
 
-In play, Zip and the rival hold their upright poses between shallow dips. Vee sways from side to side on the radio. Above 120 BPM the cast moves at half tempo. Quick syllables go straight to the singing pose. Longer notes use pickup and recovery drawings, with four drawings per direction for Madame Vox.
+Dead Air adjusts his antennas, Flux balances on one hand and Madame Vox crosses her heels to hit a high note. Roxy rolls through a spiral, Ripjaw plants a fist and Luma folds her wings in midair. Each rival has a separate idle rhythm and timing for the approach to each note. Above 120 BPM the cast idles at half tempo. Quick syllables go straight to the singing pose, while longer notes use pickup and recovery drawings. Madame Vox has four drawings per direction.
+
+Zip changes stance on a long hold. During the **BREAK!** sign, Vee cups one headphone and points to the beat. Reduced motion keeps a steady stance between notes and still shows the direction being sung.
 
 During a solo the camera follows the singer. When the singers trade lines it passes through a wider shot on the handoff beat, keeping both performers in frame for the first note. It stays wide for a duet. Short gaps within a phrase keep the current shot. The two-beat framing follows the recorded take even when the player misses. Note targets, ratings and the score stay fixed to the screen.
 
@@ -111,7 +115,7 @@ The local game is written in plain HTML, CSS and JavaScript with Canvas 2D. Game
 | File | Role |
 | --- | --- |
 | [ui/game.js](ui/game.js) and [ui/saves.js](ui/saves.js) | Menus, playlists, preferences and high scores |
-| [ui/arts.js](ui/arts.js) | Four gallery albums and full-size artwork |
+| [ui/arts.js](ui/arts.js) and [ui/poses.js](ui/poses.js) | Five gallery albums, pose controls and full-size artwork |
 | [ui/score.js](ui/score.js) | Vocal events and exact sample positions |
 | [ui/charts.js](ui/charts.js) | Finger patterns, song timeline and camera cues |
 | [ui/battle.js](ui/battle.js) | Scoring, holds, health, poses and camera easing |
@@ -131,6 +135,6 @@ For interactive testing, run `node tools/preview.mjs` and visit only its loopbac
 ### Build and export
 
 - Node 26 runs the tests and preview without packages.
-- Visual exports use Node, `@napi-rs/canvas` and FFmpeg. Set `FFMPEG` to the executable path if necessary. Use `node tools/render-week.cjs reel preview.mp4` for the full tour reel, `quick` or `tour` for a silent GIF or a score ID such as `velvet` for a full performance. Use `node tools/render-vox.cjs poses.gif` for the slowed singing study. Choose fresh output paths.
+- Visual exports use Node, `@napi-rs/canvas` and FFmpeg. Set `FFMPEG` to the executable path if necessary. Use `node tools/render-week.cjs reel preview.mp4` for the full tour reel, `spotlight` for one clip per rival, `quick` or `tour` for a silent GIF or a score ID such as `velvet` for a full performance. Use `node tools/render-vox.cjs poses.gif` for the slowed singing study and `node tools/render-poses.cjs sheet.png` for the six-rival print. Choose fresh output paths.
 - Run `python tools/package.py new-game.zip` to build and verify an offline copy with Python’s standard library. Use Soundcheck to export the isolated takes.
 - The [pose lab](pose-lab.html) keeps the two early instrumental studies.
