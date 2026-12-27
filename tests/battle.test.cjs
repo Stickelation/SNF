@@ -124,7 +124,7 @@ test('all idle loops are animated, and each direction has an attack and recovery
   const s=new Session(Charts.build('hot',1));
   for (const side of [0,1,2]) {
     const cels=Array.from({length:120},(_,i)=>pose(s,side,i/60)[1]);
-    assert.equal(new Set(cels).size,side===2?4:3);
+    assert.equal(new Set(cels).size,side===1?3:4);
   }
   for (const [side,who] of ['air','zip'].entries()) for (let lane=0;lane<4;lane++){
     s.perform({side,lane,t:1,end:2},1);

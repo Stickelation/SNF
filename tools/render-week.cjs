@@ -1,6 +1,7 @@
 // Render a deterministic Normal difficulty run through the real game code.
 // node tools/render-week.cjs quick out.gif    (silent, abbreviated)
 // node tools/render-week.cjs tour out.gif     (silent, weeks four to six)
+// node tools/render-week.cjs spotlight out.mp4 (one performance per rival)
 // node tools/render-week.cjs reel out.mp4     (highlights from all six weeks)
 // node tools/render-week.cjs posters          (still frames for Arts)
 // node tools/render-week.cjs songID out.mp4 (one complete performance)
@@ -15,8 +16,9 @@ const root=join(__dirname,'..');
 // Bar cuts are zero-based, and the end is exclusive. Quantize each edit
 // to both a video frame and a 48 kHz sample. There is no cumulative drift.
 const selections={
-  quick:[['hot',3,4],['turn',2,3],['velvet',2,4]],
-  tour:[['lace',12,14],['undertow',4,6],['glow',60,62]],
+  quick:[['hot',4,5],['turn',8,10],['velvet',2,3]],
+  tour:[['lace',8,10],['undertow',1,2],['glow',16,18]],
+  spotlight:[['hot',4,8],['turn',34,38],['velvet',26,36],['lace',16,20],['salt',2,6],['glow',58,64]],
   reel:[['hot',2,6],['zero',12,16],['sign',48,54],['turn',8,12],
         ['rail',12,16],['red',48,54],['velvet',2,6],['flash',36,40],['encore',58,66],
         ['lace',8,12],['bank',12,16],['overtime',8,12],['salt',8,12],['cut',8,12],
@@ -54,7 +56,7 @@ async function render(mode,destination) {
   }
   const silent=mode==='quick'||mode==='tour',fps=silent?20:60,w=silent?640:1280,h=w*9/16;
   const clips=cuts(mode,fps);
-  if(!clips || !destination)throw Error('Choose quick, tour, reel or a song ID and a new output filename');
+  if(!clips || !destination)throw Error('Choose quick, tour, spotlight, reel or a song ID and a new output filename');
   const images={};
   const keys=new Set(clips.flatMap(([id])=>Stage.needed(Charts.list.find(s=>s.id===id))));
   await Promise.all([...keys].map(async key=>{

@@ -28,7 +28,12 @@ const Battle = (() => {
       this.verdict=null;
       this.missAt=-Infinity;
       this.failed=false;
+      const previous=[];
       for (const n of this.notes) {
+        // Connect sung gestures without extending the vocal, pad light or hit window.
+        const last=previous[n.side];
+        if(last && n.t-last.voicedUntil<.16)last.nextCall=n.t;
+        previous[n.side]=n;
         if (n.side) {
           this.mine[n.lane].push(n);
           this.total++;
@@ -58,7 +63,8 @@ const Battle = (() => {
       // A sixteenth at 180 BPM is only 83 ms. On fast runs show the
       // direction immediately instead of flashing through three pickups.
       const quick=n.voicedUntil-n.t<.14;
-      const cue={at,until,lane:n.lane,grade,quick};
+      const sustain=n.side===1 && n.hold>0 && until-at>=.3;
+      const cue={at,until,lane:n.lane,grade,quick,sustain,nextCall:n.nextCall};
       this.singer[n.side]=cue;
       this.lights[n.side][n.lane]={...cue,until:Math.max(n.end,at+.108)};
     }
@@ -157,25 +163,41 @@ const Battle = (() => {
   // seeking or dropping a frame never restarts the dance or changes a note.
   const groovePeriod=chart=>chart.period*(chart.period<.5?2:1);
   const lag=[0,.038,.065];
+  // End time (in groove beats) and drawing for each step of a two-beat loop.
+  // Each sheet has its own choreography and spacing, including the pickups.
+  const dances={
+    air: [[.24,0],[.53,1],[.78,3],[1.40,2],[1.64,3],[2,1]], // tune, snap, hold
+    flux:[[.28,0],[.55,3],[.88,1],[1.32,2],[1.70,1],[2,3]], // heel tap and salute
+    vox: [[.38,0],[.78,1],[1.55,2],[2,3]],                  // chin lift
+    roxy:[[.40,0],[.96,1],[1.36,2],[2,3]],                  // heel-toe roll
+    jaw: [[.37,0],[.92,1],[1.33,2],[1.52,1],[2,3]],         // brush the collar
+    luma:[[.48,0],[.81,1],[1.63,2],[2,3]]                   // unfold and glide
+  };
+  // Seconds to anticipate and recover from a sung note. Vox uses four drawings.
+  const phrasing={
+    air:[.040,.052],flux:[.033,.046],vox:[.082,.064],roxy:[.055,.068],
+    jaw:[.047,.084],luma:[.057,.090],zip:[.038,.064]
+  };
   function idleFrame(chart,side,t) {
     const step=groovePeriod(chart);
     const beat=(t-lag[side])/step;
+    if(!side){
+      const position=(beat+eps)%2;
+      const phase=position<0?position+2:position;
+      return (dances[chart.rival]||dances.air).find(([end])=>phase<end)[1];
+    }
     const cycle=Math.floor(beat), phase=beat-cycle;
     if(side===2){
       // Reach each side once, then settle through the middle on the next dip.
       return cycle%2 ? (phase<.32?0:3) : (phase<.32?2:1);
     }
-    // Hold the upright drawing across the offbeat. The first drawing on
-    // these sheets is a deep squat, well below a resting nod. Use the
-    // nearest in-between on either side of a shallow accent instead.
-    const air=!side && chart.rival==='air';
-    const shoulder=air?3:1, dip=air?1:3;
+    // Zip keeps the offbeat, with a shallow accent every other beat.
     const distance=Math.min(phase,1-phase);
     if(distance>.23)return 2;
-    if(distance<.077 && (Math.round(beat)+side)%2===0)return dip;
-    return shoulder;
+    if(distance<.077 && (Math.round(beat)+side)%2===0)return 3;
+    return 1;
   }
-  function pose(session,side,t,motion=true) {
+  function pose(session,side,t,motion=true,breakActive=false) {
     if(session.failed && session.defeatTime!=null && side){
       const age=session.defeatTime;
       if(side===2){
@@ -185,31 +207,36 @@ const Battle = (() => {
       const slump=age>=.64 && (age-.64)%2.1<1.62;
       return ['zip-down',!motion?3:age<.17?0:age<.37?1:slump?3:2];
     }
-    if (side===2)return ['vee-bop',motion?idleFrame(session.chart,side,t):0];
+    if (side===2)return [motion && breakActive?'vee-break':'vee-bop',motion?idleFrame(session.chart,side,t):0];
     const who=side?'zip':session.chart.rival||'air';
+    const [pickup,release]=phrasing[who];
     let cue=session.singer[side];
     if (side && session.failed) return ['zip-flub',3];
     // A short accent can be sung partway through a longer hold. Return to
     // the long vowel (including its release drawing) when the accent ends.
     if(t>=cue.until){
       for(const light of session.lights[side]){
-        if(light.until>cue.until && t>=light.at && t<light.until+.064)cue=light;
+        if(light.until>cue.until && t>=light.at && t<light.until+release)cue=light;
       }
     }
-    // Vox has a dedicated four-drawing action per lane. Keep the microphone
-    // on screen right throughout, with a shorter pickup on fast sixteenths.
-    if (who==='vox' && cue.lane>=0 && t>=cue.at && t<cue.until+(motion?.064:0)){
-      const attack=Math.min(.082,(cue.until-cue.at)*.42);
+    // Hold through tiny gaps. In longer breaths, stay on the return drawing
+    // until the next syllable instead of flashing back to idle for one frame.
+    const linked=t<cue.nextCall;
+    const singing=t<cue.until || (linked && (!motion || cue.nextCall-cue.until<.045));
+    const returning=motion && (linked || t<cue.until+release);
+    if (who==='vox' && cue.lane>=0 && t>=cue.at && (singing || returning)){
+      const attack=Math.min(pickup,(cue.until-cue.at)*.42);
       const age=t-cue.at;
-      const index=!motion||cue.quick?2:t>=cue.until?3:age<attack*.42?0:age<attack?1:2;
+      const index=!motion||cue.quick?2:!singing?3:age<attack*.42?0:age<attack?1:2;
       return ['vox-'+['left','down','up','right'][cue.lane],index];
     }
-    if (cue.lane>=0 && t>=cue.at && t<cue.until) {
+    if (cue.lane>=0 && t>=cue.at && singing) {
       if (cue.miss) return ['zip-flub',cue.cel];
-      const wind=motion && !cue.quick && t-cue.at<.038;
+      if (motion && cue.sustain && t-cue.at>=.13)return ['zip-sustain',cue.lane];
+      const wind=motion && !cue.quick && t-cue.at<pickup;
       return [who+(wind?'-wind':'-notes'),cue.lane];
     }
-    if (motion && !cue.miss && cue.lane>=0 && t>=cue.until && t<cue.until+.064)
+    if (returning && !cue.miss && cue.lane>=0 && t>=cue.until)
       return [who+(cue.quick?'-notes':'-wind'),cue.lane];
     return [who+'-bop',motion?idleFrame(session.chart,side,t):1];
   }

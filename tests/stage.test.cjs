@@ -64,6 +64,18 @@ test('the break sign clears by the first visible arrow on each difficulty, even 
       assert.ok(!run.held.some(Boolean));
       for(const side of [0,1,2])assert.match(Battle.pose(run,side,run.time)[0],/-bop$/);
       assert.deepEqual(Stage.breakAt(chart,run.time),cue);
+      // Check the sheet the stage actually draws, including both edges of the sign.
+      const drawn=(time,motion=true)=>{
+        let sheet;
+        const img={'vee-bop':'sway','vee-break':'point'};
+        Stage.performer({drawImage:key=>{sheet=key;}},img,replay(time),2,0,0,motion);
+        return sheet;
+      };
+      assert.equal(drawn(cue.start-step),'sway');
+      assert.equal(drawn(cue.start),'point');
+      assert.equal(drawn(cue.end-step),'point');
+      assert.equal(drawn(cue.end),'sway');
+      assert.equal(drawn(cue.start,false),'sway');
     }
   }
 });
@@ -82,13 +94,13 @@ test('idle timing stays musical at 105–180 BPM regardless of refresh, seeks an
         const t=(j+.37)*period/300;
         const [key,i]=frame(t);
         frames.add(i);
-        if(side<2 && i===2)tall++;
+        if(side===1 && i===2)tall++;
         assert.match(key,/-bop$/);
         assert.deepEqual(frame(t-2*period),[key,i]);
         assert.deepEqual(Battle.pose(session,side,t,false),[key,side===2?0:1]);
       }
-      assert.deepEqual(frames,side===2?new Set([0,1,2,3]):new Set([1,2,3]));
-      if(side<2)assert.ok(tall>=300,'hold the upright drawing at least half the cycle');
+      assert.deepEqual(frames,side===1?new Set([1,2,3]):new Set([0,1,2,3]));
+      if(side===1)assert.ok(tall>=300,'hold the upright drawing at least half the cycle');
       for(const hz of [30,60,144]){
         let prev=frame(0)[1],last=null;
         for(let i=1;i<hz*period*4;i++){
@@ -100,6 +112,77 @@ test('idle timing stays musical at 105–180 BPM regardless of refresh, seeks an
       }
     }
   }
+});
+
+test('each rival keeps a distinct dance and phrasing across tempos',()=>{
+  const moves=new Map(),pickups=new Map();
+  for(const song of Charts.list){
+    const chart=Charts.build(song.id),run=new Battle.Session(chart);
+    const period=Battle.groovePeriod(chart);
+    const loop=Array.from({length:200},(_,i)=>Battle.pose(run,0,(i+.5)*period/100)[1]).join('');
+    run.perform({side:0,lane:0,t:1,end:2,voicedUntil:2},1);
+    const peak=Battle.pose(run,0,1.3).join();
+    const pickup=Array.from({length:100},(_,i)=>Battle.pose(run,0,1+i/1000).join()).indexOf(peak);
+    assert.ok(pickup>=30 && pickup<=90);
+    if(moves.has(song.rival)){
+      assert.equal(loop,moves.get(song.rival));
+      assert.equal(pickup,pickups.get(song.rival));
+    }
+    moves.set(song.rival,loop);pickups.set(song.rival,pickup);
+  }
+  assert.equal(new Set(moves.values()).size,6);
+  assert.equal(new Set(pickups.values()).size,6);
+});
+
+test('skates follow the floor and wings stay above it, including seeks and reduced motion',()=>{
+  for(const song of Charts.list){
+    const chart=Charts.build(song.id),period=Battle.groovePeriod(chart);
+    const fixed=Stage.placement(chart,0,false);
+    for(let i=-60;i<=120;i++){
+      const t=period*i/60;
+      const {slide,lift}=Stage.placement(chart,t);
+      const next=Stage.placement(chart,t+2*period);
+      assert.ok(Math.abs(slide-next.slide)<1e-6 && Math.abs(lift-next.lift)<1e-6);
+      assert.deepEqual(Stage.placement(chart,t,false),fixed);
+      assert.ok(song.rival==='roxy'?Math.abs(slide)<=12:slide===0);
+      assert.ok(song.rival==='luma'?lift>=46 && lift<=66:lift===0);
+    }
+    if(song.rival==='roxy')assert.equal(Stage.placement(chart,period/2).slide,12);
+    if(song.rival==='luma')assert.equal(fixed.lift,56);
+  }
+});
+
+test('consecutive rival notes stay in the phrase through short breaths without moving a pad deadline',()=>{
+  const covered=new Set();
+  for(const song of Charts.list){
+    const chart=Charts.build(song.id,2),replay=Replay.performance(chart);
+    const calls=chart.notes.filter(n=>!n.side);
+    for(const [i,n] of calls.entries()){
+      const next=calls[i+1];
+      if(!next || next.t-n.voicedUntil>=.16 || next.t<=n.voicedUntil)continue;
+      const t=next.t-1/48000,session=replay(t);
+      const [sheet]=Battle.pose(session,0,t);
+      assert.ok(!sheet.endsWith('-bop'),song.id+' at '+t);
+      assert.ok(!Battle.pose(session,0,t,false)[0].endsWith('-bop'),song.id+' reduced at '+t);
+      assert.equal(session.lights[0][n.lane].until,Math.max(n.end,n.t+.108));
+      covered.add(song.rival);
+    }
+  }
+  assert.equal(covered.size,6);
+});
+
+test('Zip settles on long vowels only after the attack and drops the pose on a miss',()=>{
+  const chart=Charts.build('velvet',1);
+  const n=chart.notes.find(n=>n.side && n.hold && n.end-n.t>.45);
+  const run=Replay.performance(chart)(n.t+.2);
+  assert.deepEqual(Battle.pose(run,1,n.t+.10),['zip-notes',n.lane]);
+  assert.deepEqual(Battle.pose(run,1,n.t+.20),['zip-sustain',n.lane]);
+  assert.deepEqual(Battle.pose(run,1,n.t+.20,false),['zip-notes',n.lane]);
+  run.release(n.lane,n.t+.21);
+  assert.equal(Battle.pose(run,1,n.t+.22)[0],'zip-flub');
+  run.failed=true;run.defeatTime=.9;
+  assert.equal(Battle.pose(run,1,n.t+.22)[0],'zip-down');
+  assert.equal(Battle.pose(run,2,n.t+.22,true,true)[0],'vee-sad');
 });
 
 test('very short syllables hold the direction instead of strobing through pickups',()=>{

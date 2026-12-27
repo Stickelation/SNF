@@ -13,15 +13,21 @@ const Arts=(()=>{
   const concept=(name,caption,src,cell=false)=>({name,caption,src:'art/'+src+'.png',cell});
   const concepts=[
     concept('The cast','Original poster','concepts/00-cast'),
+    concept('All rivals','Pose chart','showcase/Signature-Poses'),
     concept('Zip','Character study','concepts/01-zip'),
     concept('Dead Air','Character study','concepts/02-dead-air'),
     concept('Vee','Character study','concepts/03-vee'),
     concept('Madame Vox','Character study','concepts/04-madame-vox'),
+    concept('Madame Vox','Idle poses','stage/vox-bop',true),
     concept('Madame Vox','Vocal poses','concepts/05-vox-notes'),
-    ...['flux','roxy','jaw','luma'].flatMap(key=>[
+    ...['air','flux','roxy','jaw','luma'].flatMap(key=>[
       concept(Charts.artists[key],'Idle poses','stage/'+key+'-bop',true),
       concept(Charts.artists[key],'Vocal poses','stage/'+key+'-notes',true)
     ]),
+    concept('Zip','Vocal poses','stage/zip-notes',true),
+    concept('Zip','Held notes','stage/zip-sustain',true),
+    concept('Vee','On the beat','stage/vee-bop',true),
+    concept('Vee','Break time','stage/vee-break',true),
     concept('Zip','Off air','stage/zip-down',true),
     concept('Vee','Off air','stage/vee-sad',true)
   ];
@@ -41,8 +47,10 @@ const Arts=(()=>{
     concept('Rink to reef','Sticker sheet','stage/tour-faces',true),
     concept('Stargazers','Sticker sheet','stage/moon-faces',true)
   ];
-  const albums=[['Portraits',portraits],['Concepts',concepts],['Stages',stages],['Extras',extras]];
-  const positions=[0,0,0,0];
+  const albums=[['Portraits',portraits],['Poses',Poses.cast],['Concepts',concepts],['Stages',stages],['Extras',extras]];
+  const positions=albums.map(()=>0),selectors=$('#pose-select');
+  // Compare the same direction across singers. Vee has her own two moves.
+  const pausedPose={singer:0,vee:0};
   let tab=0,token=0,playing=false,frame=0,paint,elapsed=0,last=0,notice;
   const entries=()=>albums[tab][1];
   const wrap=(i,n)=>(i%n+n)%n;
@@ -59,7 +67,7 @@ const Arts=(()=>{
     if(!paint)return;
     last=performance.now();
     const loop=now=>{
-      elapsed+=Math.min(.1,(now-last)/1000);last=now;
+      elapsed+=Math.max(0,Math.min(.1,(now-last)/1000));last=now;
       paint(elapsed);
       if(playing)frame=requestAnimationFrame(loop);
     };
@@ -67,9 +75,10 @@ const Arts=(()=>{
   }
   function thumbnails(){
     const items=entries(),current=positions[tab];
-    const start=Math.max(0,Math.min(current-3,items.length-7));
+    const count=items===Poses.cast?items.length:7;
+    const start=Math.max(0,Math.min(current-3,items.length-count));
     strip.replaceChildren();
-    items.slice(start,start+7).forEach((item,i)=>{
+    items.slice(start,start+count).forEach((item,i)=>{
       const b=document.createElement('button');
       b.setAttribute('aria-pressed',String(start+i===current));
       b.title=item.name+' · '+item.caption;
@@ -89,22 +98,58 @@ const Arts=(()=>{
     el.width=w;el.height=h;
     return el;
   }
+  function rehearsal(item,images){
+    const art=canvas(1280,720),ctx=art.getContext('2d'),loop=Poses.rehearsal(item);
+    const group=item.side===2?'vee':'singer';
+    if(!playing)elapsed=loop.seek(pausedPose[group]);
+    let selected=-1;
+    pane.append(art);
+    selectors.hidden=false;
+    item.labels.forEach((name,i)=>{
+      const button=document.createElement('button');
+      button.title=name+' · '+item.titles[i];
+      button.setAttribute('aria-label',name);
+      if(item.side===2||i===0)button.textContent=name;
+      else{
+        const icon=canvas(128,128);
+        Stage.arrow(icon.getContext('2d'),64,64,i-1,'note');
+        button.append(icon);
+      }
+      button.onclick=()=>{
+        playing=false;
+        elapsed=loop.seek(i);
+        motion();
+      };
+      selectors.append(button);
+    });
+    paint=t=>{
+      const frame=loop.at(t);
+      if(selected!==frame.index){
+        selected=frame.index;
+        pausedPose[group]=selected;
+        $('#art-sub').textContent=item.titles[selected];
+        [...selectors.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
+      }
+      Poses.draw(ctx,images,item,frame,t);
+    };
+  }
   async function show(index){
     const rev=++token;
     const items=entries(),i=positions[tab]=wrap(index,items.length);
     const item=items[i],badge=number(i+1)+' / '+number(items.length);
     cancelAnimationFrame(frame);
     elapsed=0;paint=null;play.hidden=true;
+    selectors.replaceChildren();selectors.hidden=true;
     pane.replaceChildren();
     pane.setAttribute('aria-busy','true');
     pane.classList.toggle('art-print',item.id!=null);
-    section.style.setProperty('--accent',item.color||['#ffd051','#65f5ee','#ff8abd','#ffdf48'][tab]);
+    section.style.setProperty('--accent',item.color||['#ffd051','#ff8abd','#65f5ee','#ff8abd','#ffdf48'][tab]);
     $('#art-count').textContent=badge;
     $('#art-name').textContent=item.name;
     $('#art-sub').textContent=item.caption;
     $('#art-actions').replaceChildren();
     const links=[...(item.links||[])];
-    if(item.id==null)links.unshift(['Save PNG',item.poster||item.src,true]);
+    if(item.id==null && !item.sheets)links.unshift(['Save PNG',item.poster||item.src,true]);
     for(const [name,url,save] of links){
       const a=document.createElement('a');
       a.href=url;a.textContent=name;
@@ -113,6 +158,13 @@ const Arts=(()=>{
     }
     thumbnails();
     try{
+      if(item.sheets){
+        const pairs=await Promise.all([item.scene,...item.sheets].map(async key=>[key,await img(Stage.files[key])]));
+        if(rev!==token)return;
+        rehearsal(item,Object.fromEntries(pairs));
+        pane.setAttribute('aria-busy','false');motion();
+        return;
+      }
       const [image,bg]=await Promise.all([img(item.src),item.id!=null?img('art/portraits/cutin-sky.png'):null]);
       if(rev!==token)return;
       if(item.id!=null){
@@ -175,10 +227,14 @@ const Arts=(()=>{
   $('#art-next').onclick=()=>move(1);
   function close(){
     token++;cancelAnimationFrame(frame);paint=null;shrink();
-    pane.replaceChildren();strip.replaceChildren();
+    pane.replaceChildren();strip.replaceChildren();selectors.replaceChildren();
   }
-  function open(motionEnabled,send){
+  function open(motionEnabled,send,poseKey){
     playing=motionEnabled;notice=send;
+    if(poseKey){
+      tab=albums.findIndex(([,items])=>items===Poses.cast);
+      positions[tab]=Math.max(0,Poses.cast.findIndex(item=>item.key===poseKey));
+    }
     collection(tab);
   }
   return {open,close,zoom,shrink,move,key};

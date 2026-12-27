@@ -1,4 +1,4 @@
-#arts{--dark:#11091f;--paper:#fff7df;--accent:#ffab42;background:#50ede7;color:var(--dark)}
+#arts{--dark:#11091f;--paper:#fff7df;--accent:#ffab42;background:#50ede7;color:var(--dark);overflow:clip}
 #arts .pencil{filter:hue-rotate(123deg);opacity:.76}
 #arts:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(#0c265145 .093cqw,transparent .11cqw) 0 0/.55cqw .55cqw;clip-path:polygon(66% 0,100% 0,100% 100%,23% 100%)}
 .art-bar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:4cqw;height:15%;padding-left:5%;isolation:isolate}
@@ -31,7 +31,7 @@
 #art-actions a:hover,#art-actions a:focus-visible{background:white}
 .art-strip{position:absolute;bottom:2.9%;left:6%;width:88%;height:15.7%;display:flex;align-items:center;gap:1cqw}
 #art-roll{display:flex;flex:1;height:100%;gap:.45cqw;transform:rotate(.6deg) skew(-5deg);background:var(--dark);padding:.78cqw .45cqw;box-shadow:.2cqw .3cqw var(--dark)}
-#art-roll button{width:14.285%;height:100%;background:var(--tone);min-width:0;position:relative;overflow:hidden}
+#art-roll button{flex:1;height:100%;background:var(--tone);min-width:0;position:relative;overflow:hidden}
 #art-roll img{width:100%;height:100%;object-fit:cover;pointer-events:none}
 /* Center one drawing in the wide thumbnail and mask its neighboring cels. */
 #art-roll .art-cell img{width:auto;height:200%;position:absolute;top:0;left:50%;transform:translateX(-25%);clip-path:inset(0 50% 50% 0)}
@@ -45,3 +45,8 @@
 #arts.expanded #enlarge{background:var(--dark);cursor:zoom-out}
 #arts.expanded #enlarge .print{height:100%;width:auto;border:none;transform:none}
 #arts.expanded #art-motion{left:7%}
+#pose-select{display:flex;gap:.65cqw;margin:.45cqw 0}
+#pose-select button{background:var(--paper);color:var(--dark);height:4.2cqw;min-width:4.2cqw;border:.28cqw solid;box-shadow:.21cqw .27cqw var(--dark);padding:0 .68cqw;font:italic 900 1.67cqw/1 Impact,"Arial Black",sans-serif;text-transform:uppercase}
+#pose-select canvas{display:block;width:2.95cqw;height:2.95cqw;pointer-events:none}
+#pose-select button:hover{background:white}
+#pose-select button[aria-pressed=true]{background:var(--accent);transform:translateY(-.32cqw) rotate(4deg);box-shadow:.26cqw .5cqw var(--dark)}
