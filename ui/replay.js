@@ -39,6 +39,19 @@ const Replay = ((battle)=>{
     }
     return {step,singing};
   }
-  return {performance,syllables};
+  // Track lists scroll independently on desktop, and expand below the
+  // player on phones. A rotation should keep the active song in view.
+  function follow(list){
+    let selected;
+    const reveal=()=>{
+      if(!selected||list.scrollHeight<=list.clientHeight)return;
+      const group=selected.parentElement;
+      const top=group.getBoundingClientRect().top-list.getBoundingClientRect().top;
+      if(top<0||top+group.offsetHeight>list.clientHeight)list.scrollTop+=top-12;
+    };
+    new ResizeObserver(reveal).observe(list);
+    return button=>{selected=button;reveal();};
+  }
+  return {performance,syllables,follow};
 })(typeof module!=='undefined'?require('./battle.js'):Battle);
 if(typeof module!=='undefined')module.exports=Replay;
