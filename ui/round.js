@@ -17,7 +17,7 @@ const Round = (() => {
     // Positive offsets delay chart time for a player who hears the song late.
     // Meet the record at -offset so the countdown and first beat never skip.
     if(state==='intro')return Math.min(-offset,(performance.now()-startTime)/1000);
-    return Math.max(0,audio.currentTime-(song.start||0))-offset;
+    return Math.max(0,audio.currentTime)-offset;
   }
   function resetKeys(){
     inputs.clear();run.pressed.fill(false);
@@ -30,14 +30,14 @@ const Round = (() => {
     cancelAnimationFrame(raf);
     stopPickup();
     if(audio){
-      audio.onended=audio.onerror=audio.onloadeddata=null;
-      audio.pause();audio.removeAttribute('src');audio.load();
+      audio.dispose();
       audio=null;
     }
   }
   function panel(title,actions,details='',plain=false){
     pauseButton.hidden=true;curtain.hidden=false;
     curtain.classList.toggle('compact',plain);
+    curtain.classList.toggle('lost',state==='lost');
     const label=song.name.toUpperCase()+'  /  '+difficulty;
     curtain.setAttribute('aria-label',title+' · '+label);
     curtain.innerHTML='<article><header aria-label="'+label+'">'+Lettering.pixel(label)+'</header>'+
@@ -79,23 +79,32 @@ const Round = (() => {
     points[index]=run.score;
     const last=index===queue.length-1;
     const total=points.slice(0,index+1).reduce((a,b)=>a+b,0);
-    report(song,run.score,run.result().accuracy,last?total:0);
+    const saved=report(song,run.score,run.result().accuracy,last?total:0);
     const actions=[[last?'REPLAY':'NEXT SONG',advanceSong]];
     if(queue.length>1)actions.push(['RETRY',retry]);
     actions.push(['BACK',exit]);
-    panel(last?'RESULTS':'TRACK CLEAR',actions,details(last&&queue.length>1?total:null));
+    const status=typeof saved==='string'?'<p class="save-status">'+saved+'</p>':'';
+    panel(last?'RESULTS':'TRACK CLEAR',actions,details(last&&queue.length>1?total:null)+status);
   }
   function lose(){
     if(state==='lost')return;
-    cancelAnimationFrame(raf);audio.pause();resetKeys();state='lost';view();
-    panel('OFF AIR',[['RETRY',retry],['BACK',exit]],details());
+    cancelAnimationFrame(raf);audio.pause(true);resetKeys();state='lost';
+    const began=performance.now();
+    const fall=()=>{
+      if(state!=='lost')return;
+      run.defeatTime=settings.motion?(performance.now()-began)/1000:1.3;
+      view();
+      if(settings.motion)raf=requestAnimationFrame(fall);
+    };
+    fall();
+    panel('OFF AIR',[['RETRY',retry],['BACK',exit]],'<p class="sign-off">Game over</p>'+details());
   }
   function pause(){
     if(!['intro','playing'].includes(state))return;
     suspended=state;state='paused';
     cancelAnimationFrame(raf);pickup?.pause();audio.pause();resetKeys();view();
     const keys=settings.keys.map(k=>k.replace(/^Arrow|^Key|^Digit/,'').toUpperCase()).join('   ');
-    panel('PAUSED',[['RESUME',resume],['RETRY',retry],['BACK',exit]],
+    panel('PAUSED',[['RESUME',resume],['RESTART SONG',retry],['BACK',exit]],
       '<p class="key-row">'+keys+'</p>',true);
   }
   function resume(){
@@ -158,17 +167,10 @@ const Round = (() => {
     if(song.countIn && settings.volume){
       pickup=new Audio(song.countIn);pickup.volume=settings.volume/100;
     }
-    const track=audio=new Audio();
-    track.volume=settings.volume/100;track.preload='auto';
+    const track=audio=new LiveTrack();
     track.onerror=problem;track.onended=complete;
-    const audioReady=new Promise(resolve=>{
-      track.onloadeddata=()=>{
-        track.onloadeddata=null;
-        if(song.start)track.currentTime=song.start;
-        resolve();
-      };
-    });
-    track.src=song.src;
+    run.onMiss=(n,kind)=>track.miss(n,kind);
+    const audioReady=track.prepare(song,settings.volume/100);
     Promise.all([Stage.load(song),audioReady]).then(([textures])=>{
       if(generation!==token || state!=='loading')return;
       images=textures;
@@ -193,7 +195,9 @@ const Round = (() => {
   }
   function down(source,lane,event){
     if(!['intro','playing'].includes(state) || inputs.has(source))return;
-    inputs.set(source,lane);run.press(lane,eventTime(event));
+    inputs.set(source,lane);
+    const note=run.press(lane,eventTime(event));
+    if(note)audio.hit(note);
     if(run.failed)lose();
   }
   function up(source,event){
@@ -209,7 +213,17 @@ const Round = (() => {
     const code=event.code;
     const lane=laneFor(code);
     const action=code==='Enter'||code==='NumpadEnter'||(code==='Space'&&lane<0);
-    if(event.target?.closest?.('#curtain button') && action)return;
+    if(!curtain.hidden && code.startsWith('Arrow')){
+      const actions=[...curtain.querySelectorAll('button')];
+      if(actions.length){
+        event.preventDefault();
+        const i=Math.max(0,actions.indexOf(event.target));
+        const delta=code==='ArrowLeft'||code==='ArrowUp'?-1:1;
+        actions[(i+delta+actions.length)%actions.length].focus();
+        return;
+      }
+    }
+    if(event.target?.closest?.('#curtain button') && (action||code==='Space'))return;
     if(lane<0 && !action && !['KeyR','Escape'].includes(code))return;
     event.preventDefault();
     if(event.repeat)return;

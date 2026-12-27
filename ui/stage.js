@@ -1,13 +1,19 @@
 'use strict';
 // Canvas and the offline frame exporter share the very same stage renderer.
 const Stage = ((battle) => {
-  const shared=['zip-bop','zip-wind','zip-notes','zip-flub','vee-bop','count','grades','faces'];
+  const rink=typeof module!=='undefined'?require('./rink.js'):Rink;
+  const trails=typeof module!=='undefined'?require('./trails.js'):Trails;
+  const shared=['zip-bop','zip-wind','zip-notes','zip-flub','vee-bop','count','grades','faces','zip-down','vee-sad','moon-faces'];
   const rivals={
     air:['air-bop','air-wind','air-notes'],
     flux:['flux-bop','flux-wind','flux-notes','guest-faces'],
-    vox:['vox-bop','vox-left','vox-down','vox-up','vox-right','guest-faces']
+    vox:['vox-bop','vox-left','vox-down','vox-up','vox-right','guest-faces'],
+    roxy:['roxy-bop','roxy-wind','roxy-notes','tour-faces'],
+    jaw:['jaw-bop','jaw-wind','jaw-notes','tour-faces'],
+    luma:['luma-bop','luma-wind','luma-notes']
   };
-  const plates=['rooftop','transmission','tower','platform','carriage','tunnel','marquee','runway','arena'];
+  const plates=['rooftop','transmission','tower','platform','carriage','tunnel','marquee','runway','arena',
+    'rink','boardwalk','derby','jetty','arcade','wreck','garden','orbits','eclipse'];
   const names=[...shared,...Object.values(rivals).flat(),...plates];
   function needed(song){
     return [...shared,...rivals[song.rival],song.scene];
@@ -35,6 +41,17 @@ const Stage = ((battle) => {
   // Left, top, right, bottom, anchor between feet, display scale. Drawings
   // cross the middle of several sheets. These cuts preserve every antenna and hand.
   const cels={
+    'roxy-bop':[[92,34,527,630,325,.772],[681,5,1128,629,907,.767],[79,631,516,1254,306,.79],[666,651,1109,1254,892,.764]],
+    'roxy-wind':[[59,10,541,629,335,.78],[678,18,1153,629,908,.75],[40,630,544,1254,327,.804],[667,659,1220,1254,919,.77]],
+    'roxy-notes':[[4,3,568,613,367,.80],[687,29,1187,613,899,.74],[24,622,552,1251,339,.846],[626,670,1254,1251,875,.773]],
+    'jaw-bop':[[18,21,589,616,328,.813],[635,5,1186,617,935,.82],[40,625,585,1254,326,.825],[626,661,1188,1254,933,.823]],
+    'jaw-wind':[[19,5,601,617,352,.823],[627,35,1226,617,929,.829],[54,630,588,1253,346,.86],[620,659,1241,1254,926,.81]],
+    'jaw-notes':[[0,11,600,608,356,.87],[649,69,1226,609,942,.831],[68,625,573,1253,330,.88],[603,714,1254,1253,874,.84]],
+    'luma-bop':[[116,33,526,610,343,.831],[675,5,1091,609,916,.823],[103,629,510,1241,331,.832],[679,662,1095,1241,921,.812]],
+    'luma-wind':[[78,2,517,622,325,.798],[701,46,1138,622,931,.793],[90,629,529,1249,318,.838],[650,653,1173,1249,911,.806]],
+    'luma-notes':[[13,10,590,604,374,.854],[713,88,1158,605,908,.813],[80,630,501,1249,312,.862],[569,703,1227,1248,852,.81]],
+    'zip-down':[[69,12,617,624,303,.725],[631,42,1208,621,944,.66],[33,670,594,1231,371,.622],[658,701,1219,1239,999,.617]],
+    'vee-sad':[[90,3,568,622,320,.736],[664,3,1145,622,914,.736],[81,624,569,1243,319,.736],[665,631,1143,1243,915,.736]],
     'zip-bop':[[59,114,604,611,340,.718],[667,33,1193,611,937,.718],[71,632,571,1240,317,.725],[649,685,1198,1238,930,.711]],
     'zip-wind':[[76,42,571,613,339,.732],[706,65,1184,613,944,.699],[114,640,551,1225,330,.764],[670,655,1178,1223,902,.741]],
     'zip-notes':[[20,58,626,582,384,.748],[662,101,1204,585,937,.695],[54,617,558,1235,280,.776],[587,678,1236,1234,847,.724]],
@@ -52,6 +69,8 @@ const Stage = ((battle) => {
     'vox-up':[[131,14,516,605,338,.918],[706,2,1090,606,902,.949],[44,629,475,1235,338,.996],[708,651,1097,1236,915,.953]],
     'vox-right':[[135,30,519,614,350,.906],[707,47,1172,608,915,.928],[73,714,655,1231,294,.946],[748,645,1184,1230,921,.908]],
     'guest-faces':[[22,72,610,592],[633,44,1236,609],[22,672,610,1197],[633,643,1236,1210]],
+    'tour-faces':[[9,63,641,605],[643,94,1241,609],[9,665,641,1211],[643,693,1242,1211]],
+    'moon-faces':[[49,71,600,613],[637,100,1209,613],[49,646,600,1187],[637,674,1209,1187]],
     'count':[[8,29,759,506],[776,27,1532,515],[8,528,719,1024],[751,535,1536,1024]],
     'grades':[[8,20,754,521],[755,26,1531,521],[5,524,735,1024],[736,523,1536,1024]],
     'faces':[[25,139,643,677],[659,62,1222,656],[29,725,622,1207],[663,798,1217,1172]]
@@ -187,6 +206,28 @@ const Stage = ((battle) => {
         oval(c,x-r*.4,y-r*.4,r*.21,r*.21,'#fff9');
       }
       gleam(c,181,442,32+p*21,'#ff4888');
+    }else if(scene==='rink'){
+      // Slow reflections from the mirror ball, above the booth.
+      for(let j=0;j<9;j++){
+        const a=t*.72+j*2.47,x=886+Math.sin(a)*84,y=87+Math.cos(a*.65)*62;
+        gleam(c,x,y,15*Math.max(0,Math.sin(a*2))**3,'#fff5be');
+      }
+    }else if(['garden','orbits','eclipse'].includes(scene)){
+      for(let j=0;j<15;j++){
+        const x=100+j*347%1574,y=45+j*131%300;
+        gleam(c,x,y,14*Math.max(0,Math.sin(t*1.38+j*1.9))**3,'#fffad7');
+      }
+    }else if(['jetty','wreck','boardwalk'].includes(scene)){
+      for(let j=0;j<14;j++){
+        const x=120+j*253%1500,y=719+j*43%149;
+        oval(c,x+8*Math.sin(t+j),y,10+8*Math.sin(t*2+j),1.6,'#fffbcc57');
+      }
+    }else if(scene==='arcade'||scene==='derby'){
+      for(const x of [180,1594]){
+        const glow=c.createRadialGradient(x,165,1,x,165,320);
+        glow.addColorStop(0,'rgba(255,82,201,'+(.14+.06*Math.sin(t*3.1+x))+')');
+        glow.addColorStop(1,'#f34db600');c.fillStyle=glow;c.fillRect(x-320,0,640,490);
+      }
     }else{
       const amber=scene==='marquee';
       if(scene==='arena'||amber){
@@ -221,6 +262,11 @@ const Stage = ((battle) => {
     c.restore();
   }
 
+  function backdrop(c,imgs,scene,t) {
+    c.drawImage(imgs[scene],0,0);
+    if(scene==='rink')rink.draw(c,t);
+    if(scene==='eclipse')trails.draw(c,t);
+  }
   function scenery(c,imgs,run,cam,motion) {
     const t=run.time,beat=t/run.chart.period;
     const {scene,drop}=run.chart, night=scene==='transmission';
@@ -229,7 +275,7 @@ const Stage = ((battle) => {
     const z=1+Math.max(0,cam.zoom-1)*.69;
     c.save();c.translate(800+cam.pan*.5,480);
     c.scale(s*z,s*z);c.translate(-bg.width/2,-(night?560:464));
-    c.drawImage(bg,0,0);
+    backdrop(c,imgs,scene,motion?t:0);
     if(motion){
       if(night)studio(c,beat,cam.pulse**2);
       else if(scene==='rooftop')skyline(c,t,cam.pulse**3);
@@ -238,7 +284,8 @@ const Stage = ((battle) => {
     c.restore();
     // Lights fall as the mix drops out for the break.
     let shade={rooftop:.085,transmission:.23,tower:.17,platform:.12,carriage:.19,
-      tunnel:.20,marquee:.22,runway:.23,arena:.20}[scene];
+      tunnel:.20,marquee:.22,runway:.23,arena:.20,rink:.21,boardwalk:.17,derby:.20,
+      jetty:.18,arcade:.19,wreck:.18,garden:.16,orbits:.19,eclipse:.19}[scene];
     if(motion){
       const bar=beat/4;
       if(bar>=drop[0] && bar<drop[1])shade+=.12*(1-cam.pulse);
@@ -450,9 +497,11 @@ const Stage = ((battle) => {
     const bump=cam.pulse**4;
     c.imageSmoothingEnabled=false;
     const foe=run.chart.rival;
-    const face=foe==='air'?1:(foe==='vox'?1:0)+(health>.85?2:0);
-    sticker(c,imgs,foe==='air'?'faces':'guest-faces',face,mark-49,plate-19,93+13*bump,-.06*bump);
-    sticker(c,imgs,'faces',2,mark+53,plate-17,106+16*bump,.08*bump);
+    const [sheet,cell]={air:['faces',1],flux:['guest-faces',0],vox:['guest-faces',1],
+      roxy:['tour-faces',0],jaw:['tour-faces',1],luma:['moon-faces',0]}[foe];
+    sticker(c,imgs,sheet,cell+(foe!=='air'&&health>.85?2:0),mark-49,plate-19,93+13*bump,-.06*bump);
+    const upset=run.time-run.missAt<.34 || health<.19;
+    sticker(c,imgs,upset?'moon-faces':'faces',upset?3:2,mark+53,plate-17,106+16*bump,.08*bump);
     c.imageSmoothingEnabled=true;
     const acc=run.hits+run.misses+run.strays?run.accuracy.toFixed(1)+'%':'--';
     const line='Score: '+run.score+'   |   Misses: '+(run.misses+run.strays)+'   |   Accuracy: '+acc;
@@ -465,8 +514,34 @@ const Stage = ((battle) => {
     c.fillStyle='#ffe94d';c.fillRect(96,862,205*cap(run.time/run.chart.duration),8);
   }
 
+  function defeat(c,imgs,run,prefs){
+    const t=run.defeatTime;
+    const fall=cap(t/.55);
+    c.fillStyle='#130c24';c.fillRect(0,0,1600,900);
+    const bg=imgs[run.chart.scene];
+    c.save();c.globalAlpha=.38-.20*fall;
+    c.scale(1600/bg.width,900/bg.height);
+    backdrop(c,imgs,run.chart.scene,prefs.motion?run.time:0);c.restore();
+    const light=c.createRadialGradient(1145,560,0,1145,560,664);
+    light.addColorStop(0,'#b34b9130');light.addColorStop(.72,'#15062399');light.addColorStop(1,'#09051aeb');
+    c.fillStyle=light;c.fillRect(0,0,1600,900);
+    poly(c,[1130,0,1280,0,1590,746,759,746],'#e2c5ff1c');
+    oval(c,1175,746,415,53,'#966eaa55');
+    oval(c,971,693,159,21,'#0e0929ae');
+    oval(c,1337,752,180,22,'#0e0929ae');
+    performer(c,imgs,run,2,972,694,prefs.motion);
+    performer(c,imgs,run,1,1339,752,prefs.motion);
+    if(prefs.motion && t<.78){
+      const pop=cap((t-.22)/.5);
+      for(const dir of [-1,1])for(let i=0;i<3;i++){
+        const x=1337+dir*(115+i*35+pop*45),y=735-(i+1)*27*Math.sin(Math.PI*pop);
+        gleam(c,x,y,(20-i*3)*Math.sin(Math.PI*pop),i===0?'#ff9d21':'#ffea75');
+      }
+    }
+  }
   function draw(c,imgs,run,prefs,song) {
     c.save();c.lineJoin='round';c.lineCap='round';c.imageSmoothingEnabled=true;
+    if(run.failed && run.defeatTime!=null){defeat(c,imgs,run,prefs);c.restore();return;}
     const cam=battle.camera(run.chart,run.time,prefs.motion);
     scenery(c,imgs,run,cam,prefs.motion);
     if(run.time>=0)feedback(c,imgs,run,prefs);
@@ -475,6 +550,6 @@ const Stage = ((battle) => {
     status(c,imgs,run,prefs,song,cam);
     c.restore();
   }
-  return {files,cels,marks,draw,performer,laneX,sticker,needed,load,breakAt,scrollSpeed};
+  return {files,cels,marks,draw,backdrop,performer,laneX,sticker,needed,load,breakAt,scrollSpeed};
 })(typeof module!=='undefined'?require('./battle.js'):Battle);
 if(typeof module!=='undefined') module.exports=Stage;

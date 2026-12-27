@@ -26,6 +26,7 @@ const Battle = (() => {
       this.earned=this.total=this.timing=0;
       this.grades=[0,0,0];
       this.verdict=null;
+      this.missAt=-Infinity;
       this.failed=false;
       for (const n of this.notes) {
         if (n.side) {
@@ -78,6 +79,8 @@ const Battle = (() => {
       this.combo=0;
       this.health=Math.max(0,this.health-(kind==='stray'?.025:[.036,.052,.06][this.chart.level]));
       this.verdict={at,grade:3,kind};
+      this.missAt=at;
+      this.onMiss?.(n,kind);
       this.singer[1]={at,until:at+.225,lane:n.lane,miss:true,cel:(this.misses+this.strays-1)%3};
       if (this.chart.id!=='tutorial' && this.health<eps) this.failed=true;
     }
@@ -173,6 +176,15 @@ const Battle = (() => {
     return shoulder;
   }
   function pose(session,side,t,motion=true) {
+    if(session.failed && session.defeatTime!=null && side){
+      const age=session.defeatTime;
+      if(side===2){
+        const wipe=age>.98 && (age-.98)%2.1<.62;
+        return ['vee-sad',!motion?2:age<.31?0:age<.68?1:wipe?3:2];
+      }
+      const slump=age>=.64 && (age-.64)%2.1<1.62;
+      return ['zip-down',!motion?3:age<.17?0:age<.37?1:slump?3:2];
+    }
     if (side===2)return ['vee-bop',motion?idleFrame(session.chart,side,t):0];
     const who=side?'zip':session.chart.rival||'air';
     let cue=session.singer[side];
@@ -205,8 +217,8 @@ const Battle = (() => {
   function camera(chart,t,motion=true) {
     const pulse=1-((t/chart.period%1+1)%1);
     if (!motion) return {focus:'both',pan:0,zoom:1,pulse:0};
-    const center={air:320,flux:308,vox:310,zip:-224,both:0};
-    const punch={air:1.155,flux:1.15,vox:1.14,zip:1.155,both:.927};
+    const center={air:320,flux:308,vox:310,roxy:305,jaw:293,luma:304,zip:-224,both:0};
+    const punch={air:1.155,flux:1.15,vox:1.14,roxy:1.14,jaw:1.12,luma:1.135,zip:1.155,both:.927};
     let from='both',to=from,move;
     for (const cue of chart.cues) {
       if (cue.begin>t) break;
