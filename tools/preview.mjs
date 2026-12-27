@@ -13,11 +13,11 @@ const root = new URL('../', import.meta.url);
 const types = { html:'text/html; charset=utf-8', css:'text/css', js:'text/javascript', png:'image/png',gif:'image/gif' };
 const portraits = ['zip-victory','zip-static','zip-solo','vee-cool','vee-hearts','dead-air','madame-vox','flux','roxy','jaw','luma'];
 const files = new Set([
-  'ui/arts.css','ui/arts.js','ui/saves.js',
-  'art/showcase/Roller-Rink.png','art/showcase/Afterglow.png',
+  'ui/arts.css','ui/poses.js','ui/arts.js','ui/saves.js',
+  'art/showcase/Roller-Rink.png','art/showcase/Afterglow.png','art/showcase/Signature-Poses.png',
   'index.html', 'pose-lab.html', 'ui/game.css', 'ui/game.js', 'ui/type.js', 'ui/round.js','ui/live.js','ui/rink.js','ui/trails.js',
   'ui/score.js','ui/charts.js','ui/battle.js','soundcheck.html','ui/soundcheck.js','ui/soundcheck.css','ui/replay.js','ui/mixer.js','ui/stage.js',
-  ...['zip-bop','zip-wind','zip-notes','zip-flub','air-bop','air-wind','air-notes',
+  ...['zip-bop','zip-wind','zip-notes','zip-sustain','zip-flub','vee-break','air-bop','air-wind','air-notes',
     'flux-bop','flux-wind','flux-notes','vox-bop','vox-left','vox-down','vox-up','vox-right','guest-faces',
     'tower','platform','carriage','tunnel','marquee','runway','arena','zip-down','vee-sad',
     'rink','boardwalk','derby','jetty','arcade','wreck','garden','orbits','eclipse','tour-faces','moon-faces',

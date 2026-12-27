@@ -52,7 +52,7 @@ async function render(destination){
         c.closePath();c.stroke();c.fill();c.restore();
       }
       if(sheet && frame===27){
-        const x=(lane%2)*660+(lane===3?251:lane===0?359:327),y=(lane>>1)*660+635;
+        const x=(lane%2)*660+330,y=(lane>>1)*660+635;
         Stage.performer(sheet.getContext('2d'),imgs,run,0,x,y,true);
       }
       const rgba=c.getImageData(0,0,w,h).data;
@@ -62,6 +62,6 @@ async function render(destination){
   ff.stdin.end();
   const [code]=await done;
   if(code)throw Error('GIF export failed');
-  if(sheet)require('node:fs').writeFileSync(join(root,'art/concepts/05-vox-notes.png'),sheet.toBuffer('image/png'),{flag:'wx'});
+  if(sheet)require('node:fs').writeFileSync(process.argv[4]||join(root,'art/concepts/05-vox-notes.png'),sheet.toBuffer('image/png'),{flag:'wx'});
 }
 render(process.argv[2]).catch(e=>{console.error(e);process.exitCode=1;});

@@ -109,3 +109,4 @@ const Lettering = (() => {
   }
   return { pixel,paint,ink,digits,label };
 })();
+if(typeof module!=='undefined')module.exports=Lettering;

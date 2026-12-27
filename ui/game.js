@@ -58,7 +58,7 @@ function mute(){
   else if(!data.volume)data.volume=data.lastVolume||70;
   music();save();
 }
-function enterPage(id){
+function enterPage(id,poseKey){
   const previous=screen;
   if(previous==='arts')Arts.close();
   screen=id;
@@ -79,7 +79,7 @@ function enterPage(id){
   if(id==='story') story();
   if(id==='free') free();
   if(id==='options') settings();
-  if(id==='arts')Arts.open(data.motion,send);
+  if(id==='arts')Arts.open(data.motion,send,poseKey);
   if(id!=='play')lastBeat=-1;
 }
 function confirmChoice(button,done){
@@ -435,7 +435,9 @@ $('#marquee').innerHTML=Array.from({length:7},(_,i)=>'<div>'+pixel((['STAY ON TH
 const page=location.hash.slice(1);
 const requested=page.startsWith('free-')?songs.findIndex(s=>s.id===page.slice(5)):-1;
 if(requested>=0)songIndex=requested;
-enterPage(requested>=0?'free':choices.includes(page)?page:'title');
+const posePage=/^poses(?:-([a-z]+))?$/.exec(page);
+if(posePage)enterPage('arts',posePage[1]||'air');
+else enterPage(requested>=0?'free':choices.includes(page)?page:'title');
 music();
 requestAnimationFrame(animate);
 // Let the title paint first, then decode the sheets used by later screens.
