@@ -376,8 +376,10 @@ const Stage = ((battle) => {
     [[222,48,237,-6,257,0,235,46]],[[218,70,221,55,236,51,233,67,221,74]]
   ];
   function breakSign(c,cue,t,motion) {
-    const ink='#0c0816', scale=1.14;
-    c.save();c.translate(800,190);c.rotate(-.044);
+    // Stay between the inner arrows and above Vee, including the tall
+    // side pose during the camera move on Third Rail.
+    const ink='#0c0816', scale=.88;
+    c.save();c.translate(797,151);c.rotate(-.044);
     if(motion){
       const enter=cap((t-cue.start)/.115);
       c.globalAlpha=Math.min(enter,cap((cue.end-t)/.14));
