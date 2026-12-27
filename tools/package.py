@@ -1,0 +1,84 @@
+"""Create a portable SNF game and concept gallery. Python standard library only."""
+import argparse
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
+
+ROOT = Path(__file__).resolve().parent.parent
+CONTENT = (
+    "index.html", "portraits.html", "pose-lab.html", "soundcheck.html", "ui/*.js", "ui/*.css",
+    "preview/*.js", "preview/*.css", "art/menu/*.png", "art/stage/*.png",
+    "art/concepts/*.png", "art/portraits/*.png", "art/portraits/*.js",
+    "art/portraits/*.css", "art/portraits/loops/*.gif", "music/menu/*.wav",
+    "music/menu/*.mp3", "music/demos/*.mp3", "art/showcase/Madame-Vox.gif",
+    *(f"music/set{i}/*.{ext}" for i in range(1, 4) for ext in ("wav", "mp3", "parts.js"))
+)
+PLAY = """SATURDAY NIGHT FREQUENCY    /    THREE WEEKS
+
+Extract the whole SNF folder. Open index.html in a modern desktop browser.
+Music is on by default. Some browsers wait for a key or click before playing.
+
+Press Enter and choose Story Mode. Up and Down pick a rival.
+Week 1    Dead Air       Hot Mic, Channel Zero, Sign Off
+Week 2    Flux           Turnstile, Third Rail, Redline
+Week 3    Madame Vox     Velvet Rope, Flashbulb, Encore
+
+In Freeplay, select the tutorial or any one song. Press V for Soundcheck.
+Left and Right choose difficulty. Press Enter to begin. Esc goes back.
+
+Listen for the rival, then answer as Zip. Play the four lanes on the right.
+Use the left, down, up, and right arrow keys or D F J K. Press when the arrow
+hits its target. Keep a long note held until its tail meets the target.
+Enter pauses or resumes. R retries. Esc leaves the stage.
+Options > Preferences includes volume, motion and timing adjustment.
+If you consistently hit late, add a few milliseconds to the timing offset.
+High scores and settings stay in this browser when local storage is available.
+
+Open soundcheck.html to hear and export the music or watch the charts.
+A is the rival. B is Zip. Vocals plays both singers without the band.
+Use [ or ] to pause on the previous or next syllable. Solo A or B to
+step through one singer's part. Press Space to play from that point.
+WAV and MP3 save the full mix. Choose a part and use the WAV button beside
+the selector for an individual stem or a split A/B track. Keep the .parts.js
+files in place. They contain the three lossless channels for each song.
+
+Open portraits.html for the separate concept art and the new singing loop.
+The earlier pose-lab.html includes the first two short demo recordings.
+"""
+
+
+def build(out):
+    files = set()
+    for rule in CONTENT:
+        found = {p for p in ROOT.glob(rule) if p.is_file() and p.resolve().is_relative_to(ROOT)}
+        if not found:
+            raise FileNotFoundError(rule)
+        files.update(found)
+    for i in range(1, 4):
+        folder = ROOT / 'music' / f'set{i}'
+        assert len(list(folder.glob('*.parts.js'))) == 3
+        for part in folder.glob('*.parts.js'):
+            name = part.name.removesuffix('.parts.js')
+            for tail in ('.wav', '.mp3', '-Count.wav'):
+                if folder / (name + tail) not in files:
+                    raise FileNotFoundError(name + tail)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with ZipFile(out, "x") as package:
+        package.writestr("SNF/START HERE.txt", PLAY.replace("\n", "\r\n"), ZIP_DEFLATED)
+        for src in sorted(files):
+            compression = ZIP_STORED if src.suffix in (".png", ".gif", ".mp3") else ZIP_DEFLATED
+            package.write(src, "SNF/" + src.relative_to(ROOT).as_posix(), compression)
+    with ZipFile(out) as package:
+        bad = package.testzip()
+        if bad is not None:
+            raise ValueError("Damaged file " + bad)
+        for src in files:
+            name = "SNF/" + src.relative_to(ROOT).as_posix()
+            if package.read(name) != src.read_bytes():
+                raise ValueError("Unexpected content " + name)
+        print(f"{out}  /  {len(package.namelist())} verified files  /  {out.stat().st_size / 2**20:.1f} MiB")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path, help="new ZIP file to create")
+    build(parser.parse_args().output)

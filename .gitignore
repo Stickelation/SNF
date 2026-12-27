@@ -1,0 +1,22 @@
+# Local renders, packaged releases and development dependencies
+/build/
+*.zip
+__pycache__/
+*.py[cod]
+node_modules/
+.venv/
+.env*
+Thumbs.db
+.DS_Store
+
+# Only release assets belong in the public game. Keep studio work local.
+/source/
+/auditions/
+/art/*.md
+/music/Production.md
+/music/week1/
+/music/demos/*.wav
+/tools/*.py
+!/tools/package.py
+/art/showcase/*.mp4
+/art/showcase/week-1.gif

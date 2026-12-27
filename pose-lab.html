@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SNF • Pirate Radio</title>
+  <link rel="stylesheet" href="preview/style.css">
+  <script defer src="preview/cast.js"></script>
+  <script defer src="preview/stage.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <a href="index.html#main" title="Main menu" class="mark">SNF<span>!</span></a>
+    <div class="title"><small>STAGE 01</small><h1>Pirate Radio</h1></div>
+    <details>
+      <summary>Art sheets <span>↗</span></summary>
+      <nav aria-label="Original concept sheets">
+        <a href="art/concepts/00-cast.png" target="_blank">Full cast</a>
+        <a href="art/concepts/01-zip.png" target="_blank">Zip</a>
+        <a href="art/concepts/02-dead-air.png" target="_blank">Dead Air</a>
+        <a href="art/concepts/03-vee.png" target="_blank">Vee</a>
+      </nav>
+    </details>
+  </header>
+  <section class="booth" aria-label="Character pose preview">
+    <div class="stage">
+      <div class="keys">
+        <div id="opponent" class="pad" role="group" aria-label="Dead Air"></div>
+        <button type="button" class="auto" id="auto" aria-pressed="true"><i></i>Auto poses</button>
+        <div id="player" class="pad" role="group" aria-label="Zip"></div>
+      </div>
+      <canvas width="2400" height="900" aria-label="Dead Air challenges Zip to a musical duel while Vee sits on a boombox."></canvas>
+      <div class="names">
+        <span>Dead Air</span>
+        <button type="button" id="react" title="Click to change Vee’s expression, or press V">Vee <b>★</b></button>
+        <span>Zip</span>
+      </div>
+    </div>
+    <div class="deck">
+      <button type="button" id="play" aria-label="Play" disabled>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 3 29 16 7 29Z"/></svg>
+      </button>
+      <div class="tracks" role="group" aria-label="Demo track">
+        <button data-song="0" aria-pressed="true"><small>01</small>Hot Mic</button>
+        <button data-song="1" aria-pressed="false"><small>02</small>Channel Zero</button>
+      </div>
+      <div class="transport">
+        <div class="timeline"><span id="tempo">120 BPM</span><span id="clock">0:00 / 0:32</span></div>
+        <input id="seek" type="range" min="0" max="32" step="0.01" value="0" aria-label="Song position">
+      </div>
+    </div>
+  </section>
+  <footer>
+    <span><strong>A S W D</strong> Dead Air</span>
+    <span><strong>V</strong> Vee reacts</span>
+    <span><strong>← ↓ ↑ →</strong> Zip</span>
+    <span><strong>Space</strong> Play / pause</span>
+  </footer>
+  <p role="alert" hidden></p>
+</main>
+</body>
+</html>
