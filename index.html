@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" type="image/svg+xml" href="art/menu/dial.svg">
+  <title>Saturday Night Frequency | Free Rhythm Game</title>
+  <meta name="description" content="Play Saturday Night Frequency, a free rhythm game with six rivals and 18 original songs. Join Zip and Vee in Story Mode, Freeplay or the Soundcheck mixer.">
+  <link rel="stylesheet" href="ui/game.css">
+  <link rel="stylesheet" href="ui/arts.css">
+  <link rel="preload" href="art/menu/frequency.webp" as="image">
+  <link rel="preload" href="art/menu/speakers.webp" as="image">
+  <script defer src="ui/type.js"></script>
+  <script defer src="ui/score.js"></script>
+  <script defer src="ui/charts.js"></script>
+  <script defer src="ui/battle.js"></script>
+  <script defer src="ui/rink.js"></script>
+  <script defer src="ui/trails.js"></script>
+  <script defer src="ui/stage.js"></script>
+  <script defer src="ui/mixer.js"></script>
+  <script defer src="ui/live.js"></script>
+  <script defer src="ui/cues.js"></script>
+  <script defer src="music/effects/Hits.js"></script>
+  <script defer src="ui/round.js"></script>
+  <script defer src="art/portraits/reel.js"></script>
+  <script defer src="ui/poses.js"></script>
+  <script defer src="ui/arts.js"></script>
+  <script defer src="ui/saves.js"></script>
+  <script defer src="ui/game.js"></script>
+  <link rel="canonical" href="https://stickelation.github.io/SNF/">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Saturday Night Frequency">
+  <meta property="og:url" content="https://stickelation.github.io/SNF/">
+  <meta property="og:title" content="Saturday Night Frequency | Free Rhythm Game">
+  <meta property="og:description" content="Play Saturday Night Frequency, a free rhythm game with six rivals and 18 original songs. Join Zip and Vee in Story Mode, Freeplay or the Soundcheck mixer.">
+  <meta property="og:image" content="https://stickelation.github.io/SNF/art/concepts/00-cast.png">
+  <meta property="og:image:alt" content="Dead Air and Zip face off as Vee sits on the speakers">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Saturday Night Frequency","alternateName":"SNF","url":"https://stickelation.github.io/SNF/","description":"Play Saturday Night Frequency, a free rhythm game with six rivals and 18 original songs. Join Zip and Vee in Story Mode, Freeplay or the Soundcheck mixer.","image":"https://stickelation.github.io/SNF/art/concepts/00-cast.png","genre":"Rhythm game","gamePlatform":"Web browser","playMode":"https://schema.org/SinglePlayer","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD","url":"https://stickelation.github.io/SNF/"}}</script>
+</head>
+<body>
+<main id="game" aria-label="Saturday Night Frequency">
+  <section id="title" aria-label="Title screen">
+    <div class="intro-copy">
+      <h1>Saturday Night Frequency</h1>
+      <p>Play as Zip in this free rhythm game. Follow Vee’s beat and face six rivals across 18 songs.
+      Press Enter or tap to start. Match the right-hand arrows with the arrow keys or D, F, J and K.
+      Try the tutorial in Freeplay, play through Story Mode or mix the recordings in Soundcheck.</p>
+    </div>
+    <div class="title-art"><img class="logo" src="art/menu/frequency.webp" alt="Saturday Night Frequency">
+      <div class="speakers" role="img" aria-label="Vee dancing on a stack of speakers"></div>
+    </div>
+    <button class="begin" data-go="main" aria-label="Press Enter to Begin"></button>
+  </section>
+  <section id="main" hidden aria-label="Main menu">
+    <div class="pencil"></div>
+    <div class="menu-stack" id="primary"></div>
+  </section>
+  <section id="story" hidden aria-label="Story mode">
+    <div class="info-strip"><span id="week-score"></span><span id="chapter"></span></div>
+    <div class="billboard" aria-label="Dead Air, Zip and Vee">
+      <svg class="eye-whites" viewBox="0 0 512 540" aria-hidden="true" fill="white">
+        <path d="M312 132Q335 127 359 143L358 163Q318 167 312 132M373 164Q371 150 382 138L389 142L381 164Z"/>
+        <path d="M321 203Q346 196 369 213L367 230Q324 233 321 203M383 232Q381 218 390 207L399 209L392 232Z"/>
+      </svg>
+      <div class="drawing rival"></div><div class="drawing hero"></div><div class="drawing partner"></div>
+    </div>
+    <div id="tracklist"></div><div id="week-list"></div>
+    <div class="difficulty"></div>
+  </section>
+  <section id="free" hidden aria-label="Freeplay">
+    <div class="broadcast"></div><div class="yellow"><div id="marquee"></div></div>
+    <div class="info-strip">
+      <span data-pixel="FREEPLAY"></span>
+      <button class="dj-swap" data-action="dj" data-pixel="[TAB] Switch DJ"></button>
+      <span data-pixel="[V] SOUNDCHECK"></span>
+    </div>
+    <div class="difficulty"></div>
+    <div class="filters" aria-label="Song filters"></div>
+    <aside id="high"><b>HIGHSCORE</b><span id="cleared"></span><div id="digits"></div></aside>
+    <button class="decks" data-action="dj" aria-label="Switch DJ"></button>
+    <a class="jacket" href="soundcheck.html" aria-label="Listen in Soundcheck" title="Open Soundcheck (V)">
+      <div class="sleeve"><img alt="" src="art/menu/frequency.webp"></div>
+      <div class="album-label"></div>
+    </a>
+    <div id="song-list"></div>
+    <button class="heart" data-action="favorite" aria-label="Toggle favorite (F)" title="Favorite (F)">♥</button>
+  </section>
+  <section hidden id="options" aria-label="Options and controls">
+    <div class="pencil"></div>
+    <div class="settings"></div>
+  </section>
+  <section hidden id="arts" aria-label="Arts">
+    <div class="pencil"></div>
+    <div class="art-bar">
+      <img src="art/menu/arts.webp" alt="Arts">
+      <nav aria-label="Collections"></nav>
+    </div>
+    <div class="art-desk">
+      <div class="art-frame">
+        <button id="enlarge" aria-label="View artwork full size" aria-expanded="false"></button>
+        <button id="art-motion" aria-label="Pause animation" hidden></button>
+      </div>
+      <div class="art-info">
+        <div id="art-count"></div>
+        <h2 id="art-name" aria-live="polite"></h2>
+        <p id="art-sub"></p>
+        <div id="pose-select" role="group" aria-label="Choose a pose" hidden></div>
+        <div id="art-actions"></div>
+      </div>
+    </div>
+    <div class="art-strip">
+      <button id="art-prev" aria-label="Previous artwork">‹</button>
+      <div id="art-roll"></div>
+      <button id="art-next" aria-label="Next artwork">›</button>
+    </div>
+  </section>
+  <section hidden id="play" aria-label="Rhythm stage">
+    <canvas width="1600" height="900" aria-label="Hit the arrows on your side as they cross the top row"></canvas>
+    <div class="touch-notes"></div>
+    <button type="button" id="pause-round" aria-label="Pause song" title="Pause (Enter)" hidden>
+      <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M7 5h8v26H7zM21 5h8v26h-8z"/></svg>
+    </button>
+    <div id="curtain" role="dialog" aria-live="polite" aria-label="Song status" hidden></div>
+  </section>
+  <button id="back" title="Back (Esc)" aria-label="Back" hidden data-action="back">
+    <svg viewBox="0 0 60 48"><path d="M25 4 4 24 25 44 25 32 Q45 28 56 43 Q56 13 25 15Z"/></svg>
+  </button>
+  <button id="expand" title="Full screen" data-action="fullscreen" aria-label="Full screen">
+    <svg viewBox="0 0 32 32"><path d="M13 5H5V13 M19 5H27V13 M5 19V27H13 M19 27H27V19" fill="none"/></svg>
+  </button>
+  <div class="message" role="status" hidden></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,105 @@
+* { box-sizing: border-box }
+:root { --ink:#100d19; --cream:#fff6e6; --lime:#e1ff48; --pink:#ff3d91 }
+body {
+  margin:0; min-height:100svh; display:grid; place-items:center;
+  padding:22px 3vw; color:var(--cream); font:700 16px/1.2 "Segoe UI",sans-serif;
+  background:radial-gradient(#ffffff0d 1.25px,transparent 1.5px) 0 0/12px 12px,
+    linear-gradient(116deg,#211637 0%,#3e2559 54%,#291741 100%);
+}
+main { width:min(94vw,1200px,max(745px,calc((100svh - 265px)*1.84))) }
+header, .deck, .timeline, footer, .pad, .tracks { display:flex; align-items:center }
+header { margin:0 7px 16px; gap:22px; position:relative; z-index:2 }
+.title { display:grid; gap:2px }
+.title small { letter-spacing:.22em; color:#ff80b6; font-size:11px; font-weight:900 }
+h1,.mark,.names { font-family:Impact,"Arial Black",sans-serif; font-weight:900; text-transform:uppercase }
+h1 { margin:0; font-size:clamp(24px,3vw,40px); line-height:1; letter-spacing:.025em; transform:skew(-7deg) }
+.mark {
+  font-size:clamp(37px,5vw,63px); letter-spacing:-.04em; line-height:1;
+  text-shadow:3px 5px var(--ink),-2px 5px var(--ink),4px 9px var(--pink);
+  transform:skew(-12deg) rotate(-5deg); -webkit-text-stroke:3px var(--ink); paint-order:stroke fill;
+}
+.mark span {color:var(--lime)}
+details { margin-left:auto; position:relative }
+summary,button,a { color:inherit; font:inherit; cursor:pointer; touch-action:manipulation }
+summary { list-style:none; border:2px solid #fffa; padding:9px 15px; border-radius:99px; font-size:14px }
+summary::-webkit-details-marker { display:none }
+summary span { color:var(--lime); margin-left:5px }
+nav { position:absolute; top:calc(100% + 8px); right:0; min-width:160px; background:var(--ink); border:2px solid var(--cream); border-radius:14px; padding:7px }
+a { display:block; text-decoration:none; padding:10px 13px; border-radius:6px }
+a:hover,summary:hover { background:#ffffff25 }
+.booth { border:5px solid var(--ink); border-radius:26px; background:var(--ink); box-shadow:0 8px #100d19,0 12px #bd79f8 }
+.stage { background:var(--cream); color:var(--ink); padding:1.7% 0 2.1%; border-radius:21px 21px 15px 15px }
+.keys,.names { display:grid; grid-template-columns:35% 30% 35%; place-items:center }
+.keys { position:relative; z-index:1 }
+.pad { width:83%; justify-content:space-between; touch-action:none }
+button { border:0; background:transparent; padding:0; user-select:none }
+.pad button { width:24%; aspect-ratio:1; -webkit-tap-highlight-color:transparent; touch-action:none }
+.pad svg { width:100%; height:100%; filter:drop-shadow(0 3px var(--ink)); overflow:visible; transition:transform 65ms ease }
+.pad button:nth-child(1) { color:#c577ff }
+.pad button:nth-child(2) { color:#38e6fa }
+.pad button:nth-child(3) { color:#9aee35 }
+.pad button:nth-child(4) { color:#ff4874 }
+.pad button:hover svg { transform:translateY(-3px) }
+.pad button.on svg { transform:translateY(4px) scale(.9); filter:drop-shadow(0 0 8px currentColor) }
+.pad button.on path { fill:white }
+.auto { display:flex; gap:8px; align-items:center; padding:7px 13px; border:2px solid var(--ink); font-size:clamp(11px,1.3vw,15px); border-radius:30px }
+.auto i { width:11px; height:11px; background:#888; border:2px solid var(--ink); border-radius:50% }
+.auto[aria-pressed=true] { background:var(--ink); color:white }
+.auto[aria-pressed=true] i { background:var(--lime) }
+canvas { display:block; width:100%; aspect-ratio:8/3; mix-blend-mode:multiply; filter:brightness(1.12) }
+.names { margin-top:1%; font-size:clamp(17px,2.3vw,29px); letter-spacing:.03em }
+.names>* { line-height:1; color:var(--ink); padding:4px 18px; background:#c68bff; border:3px solid var(--ink); box-shadow:3px 3px var(--ink); transform:skew(-9deg) rotate(-2deg) }
+.names button { background:#ff7cb2; transform:skew(-9deg) rotate(2deg); text-transform:uppercase }
+.names button:hover { background:#ffafd1 }
+.names button:active { transform:translateY(2px) skew(-9deg) }
+.names b { font:900 .8em "Segoe UI Symbol",sans-serif }
+.names span:last-child { background:#ff9c2d }
+.deck { gap:3%; padding:18px 3% 12px }
+#play { display:grid; place-items:center; width:58px; height:58px; background:var(--lime); border-radius:50%; color:var(--ink); flex:none }
+#play:disabled { opacity:.5 }
+#play svg { fill:currentColor; width:52% }
+#play:hover { background:white }
+.tracks { gap:8px }
+.tracks button { display:flex; align-items:center; gap:10px; font-size:clamp(14px,1.4vw,18px); padding:12px 16px; border-radius:10px; white-space:nowrap; background:#2b263b }
+.tracks button:hover { background:#423855 }
+.tracks small { font:700 .8em Consolas,monospace; color:#c7bada }
+.tracks button[aria-pressed=true] { background:var(--cream); color:var(--ink) }
+.tracks button[aria-pressed=true] small { color:#8a285b }
+.transport { flex:1; min-width:120px }
+.timeline { justify-content:space-between; gap:16px; font:700 14px Consolas,monospace }
+#tempo { color:#ff83bb }
+#seek { margin:6px 0 0; width:100%; cursor:pointer; accent-color:var(--lime) }
+footer { margin:29px auto 0; gap:4%; justify-content:center; color:#efe6fc; font-size:14px }
+footer strong { color:white; padding-right:4px; font-family:Consolas,monospace }
+:focus-visible { outline:3px solid #2683fc; outline-offset:4px }
+[role=alert] { color:white; text-align:center }
+@media(max-width:760px) {
+  main { width:95vw }
+  body { padding:20px 0 }
+  .stage { padding:4.5% 0 5% }
+  .names>* { padding:3px 10px; border-width:2px; box-shadow:2px 2px var(--ink) }
+  .deck { flex-wrap:wrap; gap:12px; padding:16px 4% 10px }
+  .tracks { flex:1 }
+  .tracks button { flex:1; justify-content:center; padding:11px 6px; gap:6px }
+  .transport { flex-basis:100% }
+  .pad { width:94% }
+  .pad svg { filter:drop-shadow(0 1px var(--ink)) }
+  .auto { padding:5px 6px; gap:3px }
+  #play { width:44px; height:44px }
+  header { gap:12px }
+  summary { font-size:12px; padding:6px 9px }
+  .title small { font-size:9px }
+  .mark { -webkit-text-stroke-width:2px }
+  footer { font-size:12px; flex-wrap:wrap; row-gap:10px }
+  footer span { width:42%; text-align:center }
+}
+@media(max-width:440px) {
+  .mark { font-size:30px }
+  .names { font-size:14px }
+  .names>* { padding:4px 7px }
+  h1 { font-size:18px }
+  .tracks small { display:none }
+  .booth { border-width:3px }
+  .auto { font-size:10px; border-width:1px }
+}
+@media(prefers-reduced-motion:reduce) { .pad svg { transition:none } }

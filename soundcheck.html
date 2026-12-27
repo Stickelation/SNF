@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#151023">
+  <title>Soundcheck • Saturday Night Frequency</title>
+  <meta name="description" content="Listen to all 18 Saturday Night Frequency songs. Solo Zip, a rival or the band, follow the note chart, and save your favorite tracks.">
+  <link rel="stylesheet" href="ui/soundcheck.css">
+  <script defer src="ui/type.js"></script>
+  <script defer src="ui/score.js"></script>
+  <script defer src="ui/charts.js"></script>
+  <script defer src="ui/battle.js"></script>
+  <script defer src="ui/rink.js"></script>
+  <script defer src="ui/trails.js"></script>
+  <script defer src="ui/stage.js"></script>
+  <script defer src="ui/replay.js"></script>
+  <script defer src="ui/mixer.js"></script>
+  <script defer src="ui/soundcheck.js"></script>
+  <link rel="canonical" href="https://stickelation.github.io/SNF/soundcheck.html">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Saturday Night Frequency">
+  <meta property="og:url" content="https://stickelation.github.io/SNF/soundcheck.html">
+  <meta property="og:title" content="Soundcheck • Saturday Night Frequency">
+  <meta property="og:description" content="Listen to all 18 Saturday Night Frequency songs. Solo Zip, a rival or the band, follow the note chart, and save your favorite tracks.">
+  <meta property="og:image" content="https://stickelation.github.io/SNF/art/concepts/00-cast.png">
+  <meta property="og:image:alt" content="Dead Air and Zip face off as Vee sits on the speakers">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <div class="paper"></div>
+  <main>
+    <header>
+      <a class="brand" href="index.html" aria-label="Title screen"><img src="art/menu/frequency.png" alt="Saturday Night Frequency"></a>
+      <h1 aria-label="Soundcheck">Soundcheck</h1>
+      <a id="back" href="index.html#free"><span>←</span> Freeplay</a>
+    </header>
+    <div class="deck">
+      <nav id="list" aria-label="Track list"></nav>
+      <section class="screen" aria-label="Rehearsal">
+        <div class="tape"><div><span id="artist"></span><h2 id="title"></h2></div>
+          <div id="meta"></div>
+        </div>
+        <div id="monitor">
+          <canvas id="live" width="1120" height="630" aria-label="Chart playback on Normal difficulty"></canvas>
+          <button id="start" aria-label="Play song"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M7 3L27 15 7 27Z"/></svg></button>
+          <span id="message" role="status" hidden></span>
+        </div>
+        <div class="transport">
+          <button id="play" class="lit" aria-label="Play" title="Play or pause (Space)">
+            <svg viewBox="0 0 30 30" aria-hidden="true"><path d="M7 3L27 15 7 27Z"/></svg>
+          </button>
+          <div class="stepper">
+            <button id="prev" aria-label="Previous syllable" title="Previous syllable ([)">
+              <svg viewBox="0 0 28 26" aria-hidden="true"><path d="M4 3H8V23H4ZM24 3V23L9 13Z"/></svg>
+            </button>
+            <button id="next" aria-label="Next syllable" title="Next syllable (])">
+              <svg viewBox="0 0 28 26" aria-hidden="true"><path d="M20 3H24V23H20ZM4 3L19 13 4 23Z"/></svg>
+            </button>
+          </div>
+          <div id="position"><strong id="time">0:00</strong><span id="end"></span></div>
+          <span id="section"></span>
+          <div class="master">
+            <button id="mute" aria-label="Mute">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 12H9L16 6V26L9 20H3Z" fill="currentColor"/>
+                <path class="waves" d="M20 11Q25 16 20 21M24 7Q33 16 24 25"/>
+                <path class="cross" d="M20 12L28 20M20 20L28 12"/>
+              </svg>
+            </button>
+            <input type="range" id="volume" min="0" max="100" value="70" aria-label="Master volume">
+          </div>
+        </div>
+        <div id="timeline">
+          <div class="tracks"><b>A</b><b>B</b></div>
+          <div class="rail">
+            <canvas width="1440" height="184" id="score" aria-label="Each bar is a sung syllable. Gaps mark rests."></canvas>
+            <div id="head"></div>
+            <input type="range" id="seek" aria-label="Song position" min="0" value="0" step="0.001">
+          </div>
+        </div>
+      </section>
+      <aside aria-label="Mixer">
+        <div class="strip">Mix desk</div>
+        <div class="presets" aria-label="Mix presets">
+          <button data-mix="mix" aria-pressed="true">Full mix</button>
+          <button data-mix="voices" aria-pressed="false">Vocals</button>
+          <button data-mix="a" aria-pressed="false">Solo A</button>
+          <button data-mix="b" aria-pressed="false">Solo B</button>
+        </div>
+        <div class="faders">
+          <div class="fader a" data-index="1">
+            <button class="toggle" title="Mute vocal A"><b>A</b><span></span></button><output>100</output>
+            <input type="range" min="0" max="100" value="100" aria-label="Vocal A volume">
+          </div>
+          <div class="fader b" data-index="2">
+            <button class="toggle" title="Mute vocal B"><b>B</b><span>Zip</span></button><output>100</output>
+            <input type="range" min="0" max="100" value="100" aria-label="Vocal B volume">
+          </div>
+          <div class="fader band" data-index="0">
+            <button class="toggle" title="Mute band"><b>♫</b><span>Band</span></button><output>100</output>
+            <input type="range" min="0" max="100" value="100" aria-label="Backing band volume">
+          </div>
+        </div>
+        <div class="exports">
+          <div class="strip">Save audio</div>
+          <div class="album"><a id="wav" download>WAV ↓</a><a id="mp3" download>MP3 ↓</a></div>
+          <div class="isolate"><select id="part" aria-label="Choose isolated track">
+            <option value="split">A / B stereo</option>
+            <option value="a">A · Rival</option>
+            <option value="b">B · Zip</option>
+            <option value="band">Band</option>
+          </select><button id="download" title="Save isolated WAV">WAV ↓</button></div>
+        </div>
+      </aside>
+    </div>
+    <footer><span>Space play &nbsp; / &nbsp; [ ] syllables &nbsp; / &nbsp; ← → seek &nbsp; / &nbsp; ↑ ↓ track</span>
+      <span>48 kHz &nbsp; • &nbsp; A/B stereo export has A on the left and B on the right.</span>
+    </footer>
+  </main>
+</body>
+</html>

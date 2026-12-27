@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cut-ins • Saturday Night Frequency</title>
+<meta name="description" content="Watch the animated portraits of Zip, Vee and the six rivals from Saturday Night Frequency.">
+<link rel="stylesheet" href="art/portraits/reel.css">
+<script defer src="art/portraits/reel.js"></script>
+<script defer src="art/portraits/view.js"></script>
+  <link rel="canonical" href="https://stickelation.github.io/SNF/portraits.html">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Saturday Night Frequency">
+  <meta property="og:url" content="https://stickelation.github.io/SNF/portraits.html">
+  <meta property="og:title" content="Cut-ins • Saturday Night Frequency">
+  <meta property="og:description" content="Watch the animated portraits of Zip, Vee and the six rivals from Saturday Night Frequency.">
+  <meta property="og:image" content="https://stickelation.github.io/SNF/art/concepts/00-cast.png">
+  <meta property="og:image:alt" content="Dead Air and Zip face off as Vee sits on the speakers">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<main>
+  <figure>
+    <canvas width="720" height="864" aria-label="Animated portrait"></canvas>
+    <a href="art/portraits/loops/cast.gif" id="all">Six cut-ins ↗</a>
+  </figure>
+  <section>
+    <header><img src="art/menu/frequency.png" alt="Saturday Night Frequency"><b>Portraits</b><span id="counter"></span></header>
+    <h1><span id="artist"></span><span id="title"></span></h1>
+    <nav aria-label="Portraits"></nav>
+    <div class="bar">
+      <button id="play" aria-keyshortcuts="Space">Pause</button>
+      <button id="step" aria-label="Show next drawing">Next cel →</button>
+      <span id="cells" aria-label="Current drawing"></span>
+    </div>
+    <div class="tempo">
+      <label for="speed">Tempo</label><input type="range" min="45" max="180" step="1" value="120" id="speed">
+      <output for="speed">120 BPM</output>
+    </div>
+    <footer>
+      <a id="gif" download>Save loop ↓</a>
+      <a id="sheet" target="_blank">Drawing sheet ↗</a>
+      <a id="notes" hidden target="_blank" href="art/showcase/Madame-Vox.gif">Singing loop ↗</a>
+    </footer>
+    <noscript><p>Open the six loops using the link below the portrait.</p></noscript>
+  </section>
+</main>
+</body>
+</html>
