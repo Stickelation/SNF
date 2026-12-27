@@ -28,6 +28,7 @@ const Round = (() => {
   }
   function silence(){
     cancelAnimationFrame(raf);
+    Cues.stop();
     stopPickup();
     if(audio){
       audio.dispose();
@@ -76,6 +77,7 @@ const Round = (() => {
     run.advance(run.chart.duration+.25);
     if(run.failed)return lose();
     resetKeys();state='done';view();
+    Cues.result(true,settings.volume/100);
     points[index]=run.score;
     const last=index===queue.length-1;
     const total=points.slice(0,index+1).reduce((a,b)=>a+b,0);
@@ -89,6 +91,7 @@ const Round = (() => {
   function lose(){
     if(state==='lost')return;
     cancelAnimationFrame(raf);audio.pause(true);resetKeys();state='lost';
+    Cues.result(false,settings.volume/100);
     const began=performance.now();
     const fall=()=>{
       if(state!=='lost')return;
@@ -171,6 +174,7 @@ const Round = (() => {
     track.onerror=problem;track.onended=complete;
     run.onMiss=(n,kind)=>track.miss(n,kind);
     const audioReady=track.prepare(song,settings.volume/100);
+    Cues.prepare(settings.volume/100);
     Promise.all([Stage.load(song),audioReady]).then(([textures])=>{
       if(generation!==token || state!=='loading')return;
       images=textures;

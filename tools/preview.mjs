@@ -1,19 +1,21 @@
 // Development only. Keep the audio clock and seek behavior without ever reading a song.
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { tracks, silentParts } from './silent-tracks.mjs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { resolve, sep } from 'node:path';
+import { tracks, silentParts, silentCues } from './silent-tracks.mjs';
 
 if(process.argv.includes('--lossless')){
   const {prepare}=await import('./silent-flac.mjs');
   prepare(silentParts);
 }
 
-const root = new URL('../', import.meta.url);
-const types = { html:'text/html; charset=utf-8', css:'text/css', js:'text/javascript', png:'image/png',gif:'image/gif' };
+const site=process.argv.indexOf('--site');
+const root=site<0?new URL('../', import.meta.url):pathToFileURL(resolve(process.argv[site+1])+sep);
+const types = { html:'text/html; charset=utf-8', css:'text/css', js:'text/javascript', png:'image/png',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',xml:'application/xml' };
 const portraits = ['zip-victory','zip-static','zip-solo','vee-cool','vee-hearts','dead-air','madame-vox','flux','roxy','jaw','luma'];
 const files = new Set([
-  'ui/arts.css','ui/poses.js','ui/arts.js','ui/saves.js',
+  'ui/arts.css','ui/poses.js','ui/arts.js','ui/saves.js','ui/cues.js','art/menu/dial.svg',
   'art/showcase/Roller-Rink.png','art/showcase/Afterglow.png','art/showcase/Signature-Poses.png',
   'index.html', 'pose-lab.html', 'ui/game.css', 'ui/game.js', 'ui/type.js', 'ui/round.js','ui/live.js','ui/rink.js','ui/trails.js',
   'ui/score.js','ui/charts.js','ui/battle.js','soundcheck.html','ui/soundcheck.js','ui/soundcheck.css','ui/replay.js','ui/mixer.js','ui/stage.js',
@@ -30,6 +32,12 @@ const files = new Set([
   ...['00-cast','01-zip','02-dead-air','03-vee','04-madame-vox','05-vox-notes'].map(name=>'art/concepts/'+name+'.png'),
   ...['frequency','speakers','pencil','stickers','decks','broadcast','lineup','guest-lineup','tour-lineup','arts','faces'].map(name=>'art/menu/'+name+'.png')
 ]);
+if(site>=0){
+  files.add('sitemap.xml');
+  for(const file of [...files]){
+    if(/^art\/(menu|stage)\/.+\.png$/.test(file))files.add(file.replace('.png','.webp'));
+  }
+}
 const read = name => readFileSync(fileURLToPath(new URL(name,root)));
 
 const snapshot = process.argv.includes('--compare') && new Map([...files].map(name=>[name,read(name)]));
@@ -38,9 +46,9 @@ const server = createServer((req,res)=>{
   const frozen = snapshot && url.startsWith('/pear/');
   const name = (frozen || (snapshot && url.startsWith('/plum/')) ? url.slice(6) : url.slice(1)) || 'index.html';
   const track = tracks.get(name);
-  const pack=silentParts.get(name);
-  if (!track && !pack && !files.has(name)) { res.writeHead(404); res.end(); return; }
-  const data = track || pack?.() || (frozen ? snapshot.get(name) : read(name));
+  const pack=silentParts.get(name),cue=silentCues.get(name);
+  if (!track && !pack && !cue && !files.has(name)) { res.writeHead(404); res.end(); return; }
+  const data = track || pack?.() || cue || (frozen ? snapshot.get(name) : read(name));
   const range = req.headers.range?.match(/^bytes=(\d+)-(\d*)$/);
   const start = Number(range?.[1]||0), end = Math.min(Number(range?.[2]||(data.length-1)),data.length-1);
   if (start>end) { res.writeHead(416,{'Content-Range':'bytes */'+data.length}); res.end(); return; }

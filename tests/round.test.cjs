@@ -16,6 +16,12 @@ const flush=()=>new Promise(resolve=>setImmediate(resolve));
 
 function harness(options={}) {
   const audio=[], pickups=[], listeners={}, draw=[], reports=[], frames=new Map();
+  const cues=[];
+  const Cues={
+    prepare(volume){cues.push(['load',volume]);},
+    result(won,volume){cues.push([won?'win':'loss',volume]);},
+    stop(){cues.push(['stop']);}
+  };
   let now=2500, frameId=0, exits=0, focused=true;
   const prefs={volume:70,level:1,motion:true,keys:arrows,offset:0,...options};
   class Node {
@@ -63,7 +69,7 @@ function harness(options={}) {
   document.querySelector=k=>ui[k];
   document.createElement=()=>new Node();
   const Round=vm.runInNewContext(src+'\nRound;',{
-    window,document,performance:{now:()=>now},Audio:Track,LiveTrack:Track,Charts,Battle,
+    window,document,performance:{now:()=>now},Audio:Track,LiveTrack:Track,Charts,Battle,Cues,
     Stage:{load:async()=>({}),draw(c,images,run){draw.push(run);}},
     Lettering:{ink:s=>s,pixel:s=>s},
     requestAnimationFrame(fn){frames.set(++frameId,fn);return frameId;},
@@ -83,7 +89,7 @@ function harness(options={}) {
   const key=(code,repeat=false,delay=0)=>Round.key({code,repeat,timeStamp:now-delay,preventDefault(){}});
   const up=(code,delay=0)=>listeners.keyup({code,timeStamp:now-delay});
   return {
-    audio,pickups,reports,frames,curtain,document,pads,at,tick,key,up,Round,
+    audio,pickups,reports,frames,curtain,document,pads,at,tick,key,up,Round,cues,
     get run(){return draw.at(-1);},
     get track(){return last();},
     get exits(){return exits;},
@@ -142,6 +148,8 @@ for(const week of [1,2,3,4,5,6])for(const [level,offset] of [[0,-125],[1,0],[2,1
       assert.equal(h.run.score,max[i]);assert.equal(h.run.accuracy,100);
       assert.equal(h.frames.size,0);
       h.finish(); // a duplicate ended event cannot write a second score
+      assert.equal(h.cues.filter(([type])=>type==='win').length,i+1);
+      assert.deepEqual(h.cues.at(-1),['win',.7]);
       assert.equal(h.reports.length,i+1);
       assert.deepEqual(h.reports.at(-1),[id,max[i],100,i===2?max[0]+max[1]+max[2]:0]);
       if(i<2){
@@ -196,7 +204,10 @@ test('a ten-retry failure run never overlaps audio or keeps old key-down state',
     assert.match(h.title,/OFF AIR/);assert.ok(h.track.paused);assert.equal(h.frames.size,1);
     h.tick(400);
     assert.ok(h.run.defeatTime>=.39);
+    assert.deepEqual(h.cues.at(-1),['loss',.7]);
+    assert.equal(h.cues.filter(([type])=>type==='loss').length,i+1);
     if(i%2)h.click('RETRY');else h.key('Enter');
+    assert.deepEqual(h.cues.slice(-2),[['stop'],['load',.7]]);
   }
   assert.equal(h.audio.length,11);
   assert.ok(h.audio.slice(0,-1).every(t=>!t.src && t.onended===null && t.onerror===null && !t.onloadeddata));
@@ -286,6 +297,21 @@ test('the pause button restarts only the current story track and keeps completed
   assert.equal(h.reports.length,3);
   assert.equal(h.reports.at(-1)[3],first+second+h.run.score);
   h.key('Escape');
+});
+
+test('pause, loss, retry and victory route the correct cues at the chosen volume',async()=>{
+  const h=harness({volume:30,motion:false});
+  h.start('hot','zero');await h.ready();h.play();
+  h.key('Enter');h.key('Enter');
+  assert.deepEqual(h.cues,[['stop'],['load',.3]]);
+  h.at(25);h.tick();
+  h.finish(); // Stale ended callback after losing cannot signal victory.
+  assert.deepEqual(h.cues.at(-1),['loss',.3]);
+  h.click('RETRY');await h.ready();h.play();h.perfect();
+  assert.deepEqual(h.cues.slice(-3),[['stop'],['load',.3],['win',.3]]);
+  h.click('NEXT SONG');await h.ready();h.play();h.perfect();
+  assert.deepEqual(h.cues.slice(-3),[['stop'],['load',.3],['win',.3]]);
+  h.click('BACK');assert.deepEqual(h.cues.at(-1),['stop']);
 });
 
 test('only the missed head interrupts the recording, hits either side stay on the song clock',async()=>{

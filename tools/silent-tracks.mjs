@@ -19,6 +19,20 @@ function silence(seconds) {
 }
 
 const short = silence(32);
+// The original effects are bundled as FLAC in script packs for file playback.
+// These packs carry only zero samples, with matching lengths for scheduling.
+export const cueLengths = new Map([
+  ['music/effects/Hits.js', {Select:.4, Snap:.65, Clear:1.9}],
+  ['music/effects/Off-Air.js', {'Off-Air':24}]
+]);
+export const silentCues = new Map();
+export function prepareCues(encode){
+  for(const [name,lengths] of cueLengths){
+    const takes=Object.fromEntries(Object.entries(lengths).map(([k,t])=>[k,encode(t)]));
+    silentCues.set(name,Buffer.from('Cues.receive('+JSON.stringify(takes)+');\n'));
+  }
+}
+prepareCues(t=>silence(t).toString('base64'));
 export const tracks = new Map([
   ['music/effects/Needle.wav', silence(.156)],
   ['music/menu/On-the-Dial.wav', short], ['music/menu/On-the-Dial.mp3', short],

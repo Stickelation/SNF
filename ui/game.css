@@ -12,16 +12,15 @@ button:focus-visible,a:focus-visible{outline:.27cqw dashed #00fafa;outline-offse
 .ink{stroke-linejoin:round;stroke-linecap:round;fill:none;--line:13;--rim:5;--edge:black}
 .edge{stroke:var(--edge);stroke-width:calc(var(--line) + var(--rim)*2)}
 .core{stroke:currentColor;stroke-width:var(--line)}
-#back,#speaker,#expand{position:absolute;z-index:5;opacity:.56;width:3.6%;aspect-ratio:1;filter:drop-shadow(.08cqw .11cqw 1px #000)}
-#speaker{top:1.6%;right:1.25%}
+#back,#expand{position:absolute;z-index:5;opacity:.56;width:3.6%;aspect-ratio:1;filter:drop-shadow(.08cqw .11cqw 1px #000)}
 #expand{bottom:.9%;right:.8%;width:2.5%;opacity:.38}
 #back{bottom:1%;left:1%}
 #back svg{width:88%;fill:white;stroke:black;stroke-width:4;stroke-linejoin:round}
-#speaker svg,#expand svg{width:78%;fill:none;stroke:currentColor;stroke-width:2.6}
-#speaker.audible .cross,#speaker:not(.audible) .waves{display:none}
-#back:hover,#speaker:hover,#expand:hover{opacity:1}
+#expand svg{width:78%;fill:none;stroke:currentColor;stroke-width:2.6}
+#back:hover,#expand:hover{opacity:1}
 .message{position:absolute;z-index:9;left:50%;bottom:2.7%;transform:translateX(-50%);background:#050210ed;color:white;padding:.72cqw 1.35cqw;font:700 1.45cqw Consolas,monospace;white-space:nowrap}
 #title{cursor:pointer}
+.intro-copy{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .title-art{position:absolute;inset:0}
 .logo{position:absolute;top:1.4%;left:-.18%;width:52%;transform-origin:50% 54%;animation:thump .5s infinite}
 .speakers{position:absolute;bottom:-1%;left:41.5%;width:58.5%;height:97%;background:url('../art/menu/speakers.png') 0 0/200% 200%;mix-blend-mode:screen}
@@ -196,4 +195,4 @@ button:focus-visible,a:focus-visible{outline:.27cqw dashed #00fafa;outline-offse
 #curtain .save-status{font:900 1.24cqw Consolas,monospace;text-transform:uppercase;color:#7bffcb;letter-spacing:.12em;margin:0}
 @keyframes land{from{transform:translateY(-2cqh) scale(1.08)}to{transform:none}}
 #game.still *,#game.still *:before,#game.still *:after{animation:none!important;transition:none!important}
-@media(pointer:coarse){#speaker,#back,#expand{width:5%}}
+@media(pointer:coarse){#back,#expand{width:5%}}

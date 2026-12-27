@@ -32,14 +32,16 @@ const LiveTrack=((Mixer)=>{
     return entry.data;
   }
   class Track {
+    static output(){
+      return context??=new AudioContext({sampleRate:Mixer.rate,latencyHint:'interactive'});
+    }
     constructor(){
       this.playId=0;
       this.cuts=[];
       this.seq=0;
     }
     async prepare(song,volume){
-      context??=new AudioContext({sampleRate:Mixer.rate,latencyHint:'interactive'});
-      const desk=this.desk=new Mixer.Desk(context,volume);
+      const desk=this.desk=new Mixer.Desk(Track.output(),volume);
       // Unlock on the input that launched the round, before the count-in.
       if(context.state==='suspended')context.resume().catch(()=>{});
       if(volume){
