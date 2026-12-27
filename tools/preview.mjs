@@ -11,20 +11,24 @@ if(process.argv.includes('--lossless')){
 
 const root = new URL('../', import.meta.url);
 const types = { html:'text/html; charset=utf-8', css:'text/css', js:'text/javascript', png:'image/png',gif:'image/gif' };
-const portraits = ['zip-victory','zip-static','zip-solo','vee-cool','vee-hearts','dead-air','madame-vox'];
+const portraits = ['zip-victory','zip-static','zip-solo','vee-cool','vee-hearts','dead-air','madame-vox','flux','roxy','jaw','luma'];
 const files = new Set([
-  'index.html', 'pose-lab.html', 'ui/game.css', 'ui/game.js', 'ui/type.js', 'ui/round.js',
+  'ui/arts.css','ui/arts.js','ui/saves.js',
+  'art/showcase/Roller-Rink.png','art/showcase/Afterglow.png',
+  'index.html', 'pose-lab.html', 'ui/game.css', 'ui/game.js', 'ui/type.js', 'ui/round.js','ui/live.js','ui/rink.js','ui/trails.js',
   'ui/score.js','ui/charts.js','ui/battle.js','soundcheck.html','ui/soundcheck.js','ui/soundcheck.css','ui/replay.js','ui/mixer.js','ui/stage.js',
   ...['zip-bop','zip-wind','zip-notes','zip-flub','air-bop','air-wind','air-notes',
     'flux-bop','flux-wind','flux-notes','vox-bop','vox-left','vox-down','vox-up','vox-right','guest-faces',
-    'tower','platform','carriage','tunnel','marquee','runway','arena',
+    'tower','platform','carriage','tunnel','marquee','runway','arena','zip-down','vee-sad',
+    'rink','boardwalk','derby','jetty','arcade','wreck','garden','orbits','eclipse','tour-faces','moon-faces',
+    ...['roxy','jaw','luma'].flatMap(id=>['-bop','-wind','-notes'].map(type=>id+type)),
     'vee-bop','rooftop','transmission','count','grades'].map(name=>'art/stage/'+name+'.png'),
   'preview/style.css', 'preview/cast.js', 'preview/stage.js',
   'portraits.html','art/showcase/Madame-Vox.gif','art/portraits/reel.css','art/portraits/reel.js','art/portraits/view.js',
   ...[...portraits,'cutin-sky'].map(name=>'art/portraits/'+name+'.png'),
   ...[...portraits,'cast'].map(name=>'art/portraits/loops/'+name+'.gif'),
   ...['00-cast','01-zip','02-dead-air','03-vee','04-madame-vox','05-vox-notes'].map(name=>'art/concepts/'+name+'.png'),
-  ...['frequency','speakers','pencil','stickers','decks','broadcast','lineup','guest-lineup','faces'].map(name=>'art/menu/'+name+'.png')
+  ...['frequency','speakers','pencil','stickers','decks','broadcast','lineup','guest-lineup','tour-lineup','arts','faces'].map(name=>'art/menu/'+name+'.png')
 ]);
 const read = name => readFileSync(fileURLToPath(new URL(name,root)));
 

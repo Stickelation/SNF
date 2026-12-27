@@ -9,10 +9,11 @@ CONTENT = (
     "preview/*.js", "preview/*.css", "art/menu/*.png", "art/stage/*.png",
     "art/concepts/*.png", "art/portraits/*.png", "art/portraits/*.js",
     "art/portraits/*.css", "art/portraits/loops/*.gif", "music/menu/*.wav",
-    "music/menu/*.mp3", "music/demos/*.mp3", "art/showcase/Madame-Vox.gif",
-    *(f"music/set{i}/*.{ext}" for i in range(1, 4) for ext in ("wav", "mp3", "parts.js"))
+    "music/menu/*.mp3", "music/demos/*.mp3", "music/effects/Needle.wav",
+    "art/showcase/Madame-Vox.gif", "art/showcase/Afterglow.png", "art/showcase/Roller-Rink.png",
+    *(f"music/set{i}/*.{ext}" for i in range(1, 7) for ext in ("wav", "mp3", "parts.js"))
 )
-PLAY = """SATURDAY NIGHT FREQUENCY    /    THREE WEEKS
+PLAY = """SATURDAY NIGHT FREQUENCY    /    SIX WEEKS
 
 Extract the whole SNF folder. Open index.html in a modern desktop browser.
 Music is on by default. Some browsers wait for a key or click before playing.
@@ -21,6 +22,9 @@ Press Enter and choose Story Mode. Up and Down pick a rival.
 Week 1    Dead Air       Hot Mic, Channel Zero, Sign Off
 Week 2    Flux           Turnstile, Third Rail, Redline
 Week 3    Madame Vox     Velvet Rope, Flashbulb, Encore
+Week 4    Roxy Roll      Lace Up, Bank Shot, Overtime
+Week 5    Ripjaw         Salt Spray, Cutback, Undertow
+Week 6    Luma           Daydream, Moonshot, Afterglow
 
 In Freeplay, select the tutorial or any one song. Press V for Soundcheck.
 Left and Right choose difficulty. Press Enter to begin. Esc goes back.
@@ -28,10 +32,15 @@ Left and Right choose difficulty. Press Enter to begin. Esc goes back.
 Listen for the rival, then answer as Zip. Play the four lanes on the right.
 Use the left, down, up, and right arrow keys or D F J K. Press when the arrow
 hits its target. Keep a long note held until its tail meets the target.
-Enter pauses or resumes. R retries. Esc leaves the stage.
+If you miss the arrow, a short scratch takes the place of that syllable.
+During BREAK! relax your hands and look for the next call.
+Enter pauses or resumes. Pick Restart Song to retry the current song.
+R also retries with the default controls. Esc leaves the stage.
 Options > Preferences includes volume, motion and timing adjustment.
 If you consistently hit late, add a few milliseconds to the timing offset.
-High scores and settings stay in this browser when local storage is available.
+Each clear saves your personal best for the song and difficulty. Reopen
+the game in the same browser at the same location to keep your records.
+If storage is unavailable, results show Session only.
 
 Open soundcheck.html to hear and export the music or watch the charts.
 A is the rival. B is Zip. Vocals plays both singers without the band.
@@ -41,7 +50,9 @@ WAV and MP3 save the full mix. Choose a part and use the WAV button beside
 the selector for an individual stem or a split A/B track. Keep the .parts.js
 files in place. They contain the three lossless channels for each song.
 
-Open portraits.html for the separate concept art and the new singing loop.
+Choose Arts from the main menu for portraits, concepts, stages and extras.
+Use Up and Down to switch albums, Left and Right to browse. Click an image
+to enlarge it. You can also step through eleven loops in portraits.html.
 The earlier pose-lab.html includes the first two short demo recordings.
 """
 
@@ -53,9 +64,9 @@ def build(out):
         if not found:
             raise FileNotFoundError(rule)
         files.update(found)
-    for i in range(1, 4):
+    for i in range(1, 7):
         folder = ROOT / 'music' / f'set{i}'
-        assert len(list(folder.glob('*.parts.js'))) == 3
+        assert len(list(folder.glob('*.parts.js'))) == (4 if i == 1 else 3)
         for part in folder.glob('*.parts.js'):
             name = part.name.removesuffix('.parts.js')
             for tail in ('.wav', '.mp3', '-Count.wav'):

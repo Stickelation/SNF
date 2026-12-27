@@ -20,6 +20,7 @@ function silence(seconds) {
 
 const short = silence(32);
 export const tracks = new Map([
+  ['music/effects/Needle.wav', silence(.156)],
   ['music/menu/On-the-Dial.wav', short], ['music/menu/On-the-Dial.mp3', short],
   ['music/demos/01-Hot-Mic.mp3', short], ['music/demos/02-Channel-Zero.mp3', silence(40)]
 ]);
@@ -31,12 +32,10 @@ for(const song of Charts.list) {
   tracks.set(song.src,zero);
   tracks.set(song.src.replace('.wav','.mp3'),zero);
   tracks.set(song.countIn,silence(240/song.bpm));
-  if(song.week) {
-    silentParts.set(song.src.replace('.wav','.parts.js'),()=>{
-      const wav=zero.toString('base64');
-      return Buffer.from('Soundcheck.receive('+JSON.stringify(song.id)+','+JSON.stringify([wav,wav,wav])+');\n');
-    });
-  }
+  silentParts.set(song.src.replace('.wav','.parts.js'),()=>{
+    const wav=zero.toString('base64');
+    return Buffer.from('Soundcheck.receive('+JSON.stringify(song.id)+','+JSON.stringify([wav,wav,wav])+');\n');
+  });
 }
 for (const wave of tracks.values()) {
   if (wave.subarray(44).some(byte=>byte!==0)) throw new Error('Refusing to serve audible samples');

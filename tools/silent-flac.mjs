@@ -22,7 +22,7 @@ function flac(frames,channels){
 
 export function prepare(tracks){
   const cache=new Map();
-  for(const song of Charts.list.filter(s=>s.week)){
+  for(const song of Charts.list){
     if(!cache.has(song.samples)){
       const mono=flac(song.samples,1);
       cache.set(song.samples,JSON.stringify([flac(song.samples,2),mono,mono]));
