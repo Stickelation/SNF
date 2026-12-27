@@ -19,6 +19,7 @@ const Soundcheck=(()=>{
   let pos=0,request=0,intent=false,drag=false,resume=false,revision=0;
   let animation;
   const answer=$('#message');
+  const follow=Replay.follow($('#list'));
   function message(s=''){answer.hidden=!s;answer.textContent=s;}
   function trackList(){
     $('h1').innerHTML=Lettering.ink('SOUNDCHECK');
@@ -123,6 +124,7 @@ const Soundcheck=(()=>{
     $('.a .toggle span').textContent=rival;
     $('#part option[value="a"]').textContent='A · '+rival;
     $$('#list button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.id===s.id)));
+    follow($('#list [aria-current="true"]'));
     const token=revision;
     Stage.load(song).then(textures=>{
       if(revision!==token)return;

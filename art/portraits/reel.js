@@ -10,7 +10,11 @@ const CutIns=(()=>{
     {file:'vee-cool',who:'Vee',name:'Side eye',scale:1.03,x:[321,949,321,949],base:[616,616,1242,1242],color:'#ff71c8'},
     {file:'vee-hearts',who:'Vee',name:'Air kisses',scale:1.04,x:[310,942,309,942],base:[605,605,1235,1235],split:614,color:'#ff638c'},
     {file:'dead-air',who:'Dead Air',name:'Hot seat',scale:.965,x:[306,929,306,929],base:[623,623,1253,1253],color:'#b279ff'},
-    {file:'madame-vox',who:'Madame Vox',name:'Power trip',scale:1.037,x:[320,901,312,898],base:[625,624,1263,1257],split:638,color:'#ff5c86'}
+    {file:'madame-vox',who:'Madame Vox',name:'Power trip',scale:1.037,x:[320,901,312,898],base:[625,624,1263,1257],split:638,color:'#ff5c86'},
+    {file:'flux',who:'Flux',name:'Hats off',scale:1.02,x:[318,904,318,904],base:[605,605,1246,1246],split:615,color:'#4bffdc'},
+    {file:'roxy',who:'Roxy Roll',name:'One wheel',scale:1.005,x:[314,914,327,921],base:[624,624,1248,1248],split:625,color:'#ff9527'},
+    {file:'jaw',who:'Ripjaw',name:'All teeth',scale:1,x:[310,927,310,927],base:[613,613,1250,1250],split:624,color:'#649fff'},
+    {file:'luma',who:'Luma',name:'Wishing star',scale:1.028,x:[312,899,312,913],base:[608,608,1239,1239],split:617,color:'#d6a6ff'}
   ];
   const order=[
     [0,0,1,1,2,2,2,2,2,1,1,0, 0,0,1,1,2,2,2,3,3,3,3,0],
@@ -19,7 +23,11 @@ const CutIns=(()=>{
     [0,0,1,1,2,2,2,2,2,1,1,0, 0,0,1,1,2,2,2,1,1,3,3,0],
     [0,0,1,1,2,2,2,2,2,3,3,3, 0,0,1,1,2,2,2,2,3,3,3,0],
     [0,0,1,1,2,2,2,2,1,1,3,3, 0,0,1,1,2,2,2,2,2,3,3,3],
-    [0,0,1,1,2,2,2,2,1,1,3,3, 0,0,1,1,2,2,2,2,2,1,3,3]
+    [0,0,1,1,2,2,2,2,1,1,3,3, 0,0,1,1,2,2,2,2,2,1,3,3],
+    [0,0,1,1,2,2,2,2,2,1,1,0, 0,0,1,1,2,2,2,3,3,3,3,0],
+    [0,0,0,1,1,2,2,2,2,3,3,3, 0,0,0,1,1,2,2,2,2,3,3,3],
+    [0,0,1,1,1,1,1,1,1,1,0,3, 0,0,3,3,2,2,2,2,2,2,3,3],
+    [0,0,0,0,1,1,1,1,1,2,2,2, 2,2,2,3,3,3,3,3,0,0,0,0]
   ];
   const phase=t=>((t%1)+1)%1;
   const index=(id,t)=>order[id][Math.floor(phase(t/2)*24+1e-8)%24];
@@ -59,6 +67,10 @@ const CutIns=(()=>{
     }else ctx.drawImage(bg,300-300*zoom,360-375*zoom,600*zoom,750*zoom);
     if(id===1||id===5){
       ctx.fillStyle=id===1?'#070624ac':'#4301394a';ctx.fillRect(0,0,600,720);
+    }
+    if(id>=7){
+      ctx.fillStyle=['#1720566b','#ff7a1568','#141e70a0','#371667a6'][id-7];
+      ctx.fillRect(0,0,600,720);
     }
     if(id===1){
       ctx.fillStyle='#2b327f7c';

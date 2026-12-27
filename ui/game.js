@@ -13,14 +13,12 @@ const songs = [
 ];
 const weeks = [...new Set(Charts.list.filter(s=>s.week).map(s=>Charts.artists[s.rival].toUpperCase()))];
 const levels = ['EASY','NORMAL','HARD'];
-const modes = ['Story Mode','Freeplay','Merch','Options'];
-const choices = ['story','free','merch','options'];
+const modes = ['Story Mode','Freeplay','Arts','Options'];
+const choices = ['story','free','arts','options'];
 const groups = ['#','♥','ALL','A-G','H-M','N-Z'];
 const defaults = () => ({keys:['ArrowLeft','ArrowDown','ArrowUp','ArrowRight'],volume:70,offset:0,
   motion:!matchMedia('(prefers-reduced-motion: reduce)').matches, best:{},weeks:{},stars:[],name:'PLAYER',level:1,dj:0});
-const saveKey='snf.radio.1';
-let data = defaults();
-try { Object.assign(data,JSON.parse(localStorage.getItem(saveKey))); } catch {}
+const saves=Saves.open(window,defaults),data=saves.data;
 let screen='title', cursor=0, mode=0, week=0, sub='root', binding=-1, pending=false;
 let group=2, songIndex=1, filtered=songs.slice(), notifyTimer;
 let wheelAt=0, started=false;
@@ -32,13 +30,17 @@ const send = (message) => {
   notifyTimer=setTimeout(()=>note.hidden=true,1650);
 };
 function save(){
-  try{localStorage.setItem(saveKey,JSON.stringify(data));}
-  catch{send('Settings are available for this session only.');}
+  if(!saves.save())send('Settings are available for this session only.');
 }
 const mod=(n,m)=>(n%m+m)%m;
 // Old demo records stay in the save, separate from this performance.
-const bestKey=s=>'live-'+s.id+'-'+data.level;
-const weekKey=()=>'live-'+week+'-'+data.level;
+const bestKey=s=>Saves.songKey(s.id,data.level);
+const weekKey=()=>Saves.weekKey(week,data.level);
+window.addEventListener('storage',event=>{
+  if(!saves.sync(event))return;
+  if(screen==='free')free();
+  if(screen==='story')story();
+});
 function speaker(){
   const audible=!theme.paused && data.volume>0;
   $('#speaker').classList.toggle('audible',audible);
@@ -58,6 +60,7 @@ function mute(){
 }
 function enterPage(id){
   const previous=screen;
+  if(previous==='arts')Arts.close();
   screen=id;
   pending=false;
   binding=-1;
@@ -65,18 +68,18 @@ function enterPage(id){
   cursor=0;
   $$('#game>section').forEach(node=>node.hidden=node.id!==id);
   $('#back').hidden=['title','main'].includes(id);
-  $('#speaker').hidden=!['title','main','options','merch'].includes(id);
+  $('#speaker').hidden=!['title','main','options','arts'].includes(id);
   $('#expand').hidden=id==='title';
   $('.message').hidden=true;
   game.classList.toggle('still',!data.motion);
-  document.title=({main:'Menu',options:'Options',free:'Freeplay',story:'Story Mode',merch:'Merch',play:'On air'}[id]||'SNF')+' • Saturday Night Frequency';
+  document.title=({main:'Menu',options:'Options',free:'Freeplay',story:'Story Mode',arts:'Arts',play:'On air'}[id]||'SNF')+' • Saturday Night Frequency';
   if(previous!=='title'||id!=='title') music();
   if(choices.includes(id))mode=choices.indexOf(id);
   if(id==='main') mainMenu();
   if(id==='story') story();
   if(id==='free') free();
   if(id==='options') settings();
-  if(id==='merch') merch();
+  if(id==='arts')Arts.open(data.motion,send);
   if(id!=='play')lastBeat=-1;
 }
 function confirmChoice(button,done){
@@ -103,17 +106,18 @@ function difficulty(){
     label(screen==='free'&&data.level===1?'NORM':levels[data.level])+'</button>'+
     '<button class="next" aria-label="Next difficulty" data-action="harder">'+arrow+'</button>';
 }
-// The original four lettering stickers have different baselines and widths.
-const crops=['8 38 1240 332','137 390 951 252','208 660 825 284','114 968 1024 257'];
+// The four lettering stickers have different baselines and widths.
+const crops=['8 38 1240 332','137 390 951 252','8 112 1750 701','114 968 1024 257'];
 function mainMenu(){
   if(!$('#primary').children.length) $('#primary').innerHTML=modes.map((name,i)=>
     '<button class="sticker" data-item="'+i+'" aria-label="'+name+'"><svg viewBox="'+crops[i]+'" preserveAspectRatio="none" aria-hidden="true">'+
-    '<image href="art/menu/stickers.png" width="1254" height="1254"/></svg></button>').join('');
+    (i===2?'<image href="art/menu/arts.png" width="1774" height="887"/>':
+      '<image href="art/menu/stickers.png" width="1254" height="1254"/>')+'</svg></button>').join('');
   cursor=mode;
-  const base=[.515,.382,.303,.393];
+  const base=[.515,.382,.271,.393];
   $$('.sticker').forEach((node,i)=>{
     const selected=i===cursor;
-    const w=selected?[.64,.536,.436,.55][i]:base[i];
+    const w=selected?[.64,.536,.39,.55][i]:base[i];
     node.style.width=w*100+'%';
     node.style.height=(selected?26.8:18.5)+'%';
     node.style.top=([22.9,45.6,67.8,89.3][i]-(mode*2.65)+(i<mode?-2:0))+'%';
@@ -123,7 +127,7 @@ function mainMenu(){
 }
 function story(){
   cursor=week;
-  paint($('#week-score'),'LEVEL SCORE: '+(data.weeks[weekKey()]||0));
+  paint($('#week-score'),'WEEK SCORE: '+(data.weeks[weekKey()]||0));
   paint($('#chapter'),weeks[week]);
   $('#tracklist').innerHTML=pixel('TRACKS')+songs.filter(s=>s.week===week+1).map(s=>pixel(s.name)).join('');
   $('#week-list').innerHTML=weeks.map((name,i)=>
@@ -131,7 +135,7 @@ function story(){
   const cast=$('.billboard');
   cast.dataset.week=week+1;
   cast.setAttribute('aria-label',weeks[week]+', Zip and Vee');
-  cast.style.backgroundColor=['#f9d154','#66ead4','#ff99c2'][week];
+  cast.style.backgroundColor=['#f9d154','#66ead4','#ff99c2','#ffab47','#80cdff','#d9aaff'][week];
   difficulty();
 }
 function swap(){
@@ -250,7 +254,11 @@ function option(){
     if(cursor===3)setSub('root');else preference(1);
   }else if(sub==='name') setName();
   else if(sub==='reset'){
-    if(cursor){data=defaults();save();group=2;filtered=songs.slice();songIndex=1;music();game.classList.toggle('still',!data.motion);send('Local SNF save cleared.');}
+    if(cursor){
+      const cleared=saves.clear();
+      group=2;filtered=songs.slice();songIndex=1;music();game.classList.toggle('still',!data.motion);
+      send(cleared?'Local SNF save cleared.':'Could not clear browser storage.');
+    }
     setSub('root',3);
   }
 }
@@ -264,17 +272,12 @@ function bind(code){
   data.keys[binding]=code;
   binding=-1;save();settings();
 }
-function merch(){
-  const entries=[['CAST POSTER','art/concepts/00-cast.png'],['STICKERS','art/menu/faces.png'],['THEME SONG','music/menu/On-the-Dial.mp3'],['SOUNDCHECK','soundcheck.html'],['PORTRAITS','portraits.html'],['POSE LAB','pose-lab.html']];
-  $('#goodies').innerHTML='<div class="merch-art"><img src="art/concepts/00-cast.png" alt="SNF cast"></div>'+
-    entries.map(([label,href],i)=>'<a aria-label="'+label+'" href="'+href+'" '+(i<3?'download':'')+' class="'+(i===cursor?'chosen':'')+'">'+ink(label)+'</a>').join('');
-}
 function move(i){
   if(pending||binding!==-1)return;
   if(screen==='main'){mode=i;mainMenu();}
   if(screen==='story'){week=i;story();}
   if(screen==='free'){songIndex=i;free();}
-  if(screen==='options'||screen==='merch'){
+  if(screen==='options'){
     cursor=i;
     $$('#'+screen+' [data-item],#'+screen+' a').forEach((b,n)=>b.classList.toggle('chosen',i===n));
     if(screen==='options' && sub==='prefs')paint($('.settings .note'),prefsHint());
@@ -282,7 +285,7 @@ function move(i){
 }
 function step(dir){
   const count=screen==='free'?filtered.length:screen==='main'?4:screen==='story'?weeks.length:
-    screen==='merch'?$('#goodies a').length:screen==='options'?$$('.settings [data-item]').length:0;
+    screen==='options'?$$('.settings [data-item]').length:0;
   if(!count)return;
   move(mod(cursor+dir,count));
   bounce(selectedItem());
@@ -292,7 +295,7 @@ function selectedItem(){
 }
 function select(){
   if(screen==='title')return confirmChoice($('.begin'),()=>enterPage('main'));
-  if(screen==='merch')return $('#merch a.chosen').click();
+  if(screen==='arts')return Arts.zoom();
   if(screen==='options'&&sub==='name')return setName();
   const id=screen, node=selectedItem();
   confirmChoice(node,()=>{
@@ -304,6 +307,7 @@ function select(){
 function back(){
   if(pending)return;
   if(screen==='play')return Round.exit();
+  if(screen==='arts'&&Arts.shrink())return;
   if(screen==='options'&&binding!==-1){binding=-1;settings();return;}
   if(screen==='options'&&sub!=='root')return setSub('root',['prefs','controls','name','reset'].indexOf(sub));
   if(screen==='main')return enterPage('title');
@@ -315,12 +319,11 @@ function perform(){
   const playlist=origin==='story'?songs.filter(s=>s.week===week+1):
     [song.bpm?song:songs[1+Math.floor(Math.random()*(songs.length-1))]];
   enterPage('play');
-  Round.begin(playlist,data,levels[data.level],(s,score,accuracy,total)=>{
-    const k=bestKey(s), previous=data.best[k]||{};
-    data.best[k]={score:Math.max(score,previous.score||0),accuracy:Math.max(accuracy,previous.accuracy||0)};
-    const w=weekKey();
-    if(total && origin==='story')data.weeks[w]=Math.max(total,data.weeks[w]||0);
-    save();
+  const level=data.level,storyWeek=origin==='story'?week:null;
+  Round.begin(playlist,data,levels[level],(s,score,accuracy,total)=>{
+    const {stored,improved}=saves.record(s.id,level,score,accuracy,storyWeek,total);
+    if(!stored)send('Browser storage unavailable. Score kept this session.');
+    return stored?(improved?'New best saved':'Score saved'):'Session only';
   },()=>enterPage(origin));
 }
 function action(what){
@@ -355,11 +358,10 @@ game.addEventListener('click',e=>{
 });
 // A newly revealed or animated option passing under a still cursor must not steal keyboard focus.
 game.addEventListener('pointermove',e=>{
-  if(e.pointerType!=='mouse'||!['main','options','merch'].includes(screen))return;
+  if(e.pointerType!=='mouse'||!['main','options'].includes(screen))return;
   const b=e.target.closest('[data-item], a');
   if(!b||b.classList.contains('chosen')||(!e.movementX&&!e.movementY))return;
-  if(b.tagName==='A')move($$('#goodies a').indexOf(b));
-  else move(Number(b.dataset.item));
+  move(Number(b.dataset.item));
 });
 let touch;
 game.addEventListener('pointerdown',e=>{
@@ -376,7 +378,10 @@ game.addEventListener('pointerup',e=>{
 });
 function cancelTap(e){e.preventDefault();e.stopImmediatePropagation();}
 game.addEventListener('wheel',e=>{
-  if(performance.now()-wheelAt>145 && e.deltaY){step(Math.sign(e.deltaY));wheelAt=performance.now();}
+  if(performance.now()-wheelAt>145 && e.deltaY){
+    if(screen==='arts')Arts.move(Math.sign(e.deltaY));else step(Math.sign(e.deltaY));
+    wheelAt=performance.now();
+  }
 },{passive:true});
 window.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey||pending)return;
@@ -388,6 +393,7 @@ window.addEventListener('keydown',e=>{
     return;
   }
   if(k==='Tab'&&screen!=='free')return;
+  if(screen==='arts' && Arts.key(e))return;
   if(screen==='free' && k==='KeyV'){e.preventDefault();if(!e.repeat)$('.jacket').click();return;}
   if(!['Enter','NumpadEnter','Space','Escape','Backspace','ArrowLeft','ArrowUp','ArrowDown','ArrowRight','KeyM','KeyF','Tab','KeyA','KeyD','KeyS','KeyW','BracketLeft','BracketRight'].includes(k))return;
   e.preventDefault();
@@ -417,7 +423,7 @@ function animate(t){
     lastBeat=beat;
     const pos=['0% 0%','100% 0%','0% 100%','100% 100%'];
     if(screen==='title')$('.speakers').style.backgroundPosition=pos[[0,0,2,3,2,2,0,1][beat%8]];
-    if(screen==='story')$$('.drawing').forEach((el,i)=>el.style.backgroundPositionY=(Math.floor(beat/2)+(i===1?1:0))%2?'100%':'0%');
+    if(screen==='story')$('.billboard').dataset.low=String(Math.floor(beat/2)%2===1);
     if(screen==='free')$('.decks').style.backgroundPositionX=Math.floor(beat/2)%2?'100%':'0%';
   }
   requestAnimationFrame(animate);
@@ -433,7 +439,7 @@ enterPage(requested>=0?'free':choices.includes(page)?page:'title');
 music();
 requestAnimationFrame(animate);
 // Let the title paint first, then decode the sheets used by later screens.
-const sheets=['pencil','stickers','lineup','guest-lineup','broadcast','decks','faces'].map(name=>{
+const sheets=['pencil','stickers','lineup','guest-lineup','tour-lineup','arts','broadcast','decks','faces'].map(name=>{
   const image=new Image();
   image.fetchPriority='low';
   image.src='art/menu/'+name+'.png';

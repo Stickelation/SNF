@@ -37,6 +37,17 @@ function harness(options={}) {
     querySelectorAll(){return this.children;}
   }
   class Track {
+    calls=[];
+    prepare(song,volume){
+      this.src=song.src;this.volume=volume;
+      return new Promise(resolve=>this.onloadeddata=resolve);
+    }
+    hit(n){this.calls.push(['hit',n]);}
+    miss(n,kind){this.calls.push([kind,n]);}
+    dispose(){
+      this.pause();delete this.src;
+      this.onloadeddata=this.onended=this.onerror=null;
+    }
     constructor(src){if(src){this.src=src;pickups.push(this);}else audio.push(this);}
     currentTime=0;
     plays=0;
@@ -53,7 +64,7 @@ function harness(options={}) {
   document.querySelector=k=>ui[k];
   document.createElement=()=>new Node();
   const Round=vm.runInNewContext(src+'\nRound;',{
-    window,document,performance:{now:()=>now},Audio:Track,Charts,Battle,
+    window,document,performance:{now:()=>now},Audio:Track,LiveTrack:Track,Charts,Battle,
     Stage:{load:async()=>({}),draw(c,images,run){draw.push(run);}},
     Lettering:{ink:s=>s,pixel:s=>s},
     requestAnimationFrame(fn){frames.set(++frameId,fn);return frameId;},
@@ -104,7 +115,7 @@ function harness(options={}) {
   };
 }
 
-for(const week of [1,2,3])for(const [level,offset] of [[0,-125],[1,0],[2,185]]){
+for(const week of [1,2,3,4,5,6])for(const [level,offset] of [[0,-125],[1,0],[2,185]]){
   const ids=Charts.list.filter(s=>s.week===week).map(s=>s.id);
   test('Week '+week+' Story Mode level '+level+' carries the correct score between songs at '+offset+' ms',async()=>{
     const h=harness({level,offset});
@@ -181,13 +192,50 @@ test('a ten-retry failure run never overlaps audio or keeps old key-down state',
     assert.ok(h.pickups.every(track=>track.paused && !track.src));
     assert.deepEqual(h.run.pressed,[false,false,false,false]);
     h.key('KeyK');h.at(30);h.tick();
-    assert.match(h.title,/OFF AIR/);assert.ok(h.track.paused);assert.equal(h.frames.size,0);
+    assert.match(h.title,/OFF AIR/);assert.ok(h.track.paused);assert.equal(h.frames.size,1);
+    h.tick(400);
+    assert.ok(h.run.defeatTime>=.39);
     if(i%2)h.click('RETRY');else h.key('Enter');
   }
   assert.equal(h.audio.length,11);
   assert.ok(h.audio.slice(0,-1).every(t=>!t.src && t.onended===null && t.onerror===null && !t.onloadeddata));
   assert.deepEqual(h.reports,[]);
   h.key('Escape');assert.equal(h.exits,1);
+});
+
+test('losing health plays the fall and the tear wipe independently of the stopped track',async()=>{
+  const h=harness();h.start('lace');await h.ready();h.play();
+  h.at(32);h.tick();
+  const run=h.run,stopped=run.time;
+  assert.equal(run.health,0);
+  assert.equal(h.track.paused,true);
+  const check=(zip,vee)=>{
+    assert.deepEqual(Battle.pose(run,1,run.time),['zip-down',zip]);
+    assert.deepEqual(Battle.pose(run,2,run.time),['vee-sad',vee]);
+    assert.equal(run.time,stopped);
+  };
+  check(0,0);
+  h.tick(200);check(1,0);
+  h.tick(250);check(2,1);
+  h.tick(350);check(3,2);
+  h.tick(350);check(3,3);
+  h.tick(700);check(3,2);
+  h.click('BACK');
+  assert.equal(h.frames.size,0);
+  assert.deepEqual(h.reports,[]);
+});
+
+test('reduced motion lands directly on the defeated poses with no animation running',async()=>{
+  const h=harness({motion:false});h.start('glow');await h.ready();h.play();
+  h.at(33);h.tick();
+  assert.match(h.title,/OFF AIR/);
+  assert.deepEqual(Battle.pose(h.run,1,h.run.time,false),['zip-down',3]);
+  assert.deepEqual(Battle.pose(h.run,2,h.run.time,false),['vee-sad',2]);
+  assert.equal(h.frames.size,0);
+  h.click('RETRY');await h.ready();h.play();
+  assert.equal(h.run.failed,false);
+  assert.equal(h.frames.size,1);
+  h.key('Escape');
 });
 
 test('retrying the second song keeps the first score, and exiting stops pending loads',async()=>{
@@ -219,6 +267,34 @@ test('Tutorial retry plays its own recording from the top and honours custom bin
   h.finish();assert.deepEqual(h.actions,['REPLAY','BACK']);
   h.key('Enter');await h.ready();h.play();assert.equal(h.track.currentTime,0);
   assert.equal(h.run.score,0);h.key('Escape');
+});
+
+test('the pause button restarts only the current story track and keeps completed tracks',async()=>{
+  const h=harness();h.start('lace','bank','overtime');await h.ready();h.play();h.perfect();
+  const first=h.run.score;
+  h.click('NEXT SONG');await h.ready();h.play();
+  const firstInput=h.run.notes.find(n=>n.side);
+  h.at(firstInput.t);h.key(keys[firstInput.lane]);h.tick();
+  assert.equal(h.run.hits,1);
+  h.key('Enter');assert.deepEqual(h.actions,['RESUME','RESTART SONG','BACK']);
+  h.click('RESTART SONG');await h.ready();
+  assert.equal(h.run.chart.id,'bank');
+  assert.ok(h.run.time<0);assert.equal(h.run.score,0);assert.equal(h.reports.length,1);
+  h.play();h.perfect();const second=h.run.score;
+  h.click('NEXT SONG');await h.ready();h.play();h.perfect();
+  assert.equal(h.reports.length,3);
+  assert.equal(h.reports.at(-1)[3],first+second+h.run.score);
+  h.key('Escape');
+});
+
+test('one expired head reaches the scratch control, and a new hit still triggers the voice',async()=>{
+  const h=harness();h.start('tutorial');await h.ready();h.play();
+  const [one,two,three]=h.run.notes.filter(n=>n.side);
+  h.at(one.t);h.key(keys[one.lane]);h.up(keys[one.lane]);
+  h.at(two.t+h.run.window+.01);h.tick();h.tick();
+  h.at(three.t);h.key(keys[three.lane]);h.up(keys[three.lane]);
+  assert.deepEqual(h.track.calls.map(([kind,n])=>[kind,n.frame]),[['hit',one.frame],['late',two.frame],['hit',three.frame]]);
+  h.key('Escape');
 });
 
 

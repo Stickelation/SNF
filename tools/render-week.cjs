@@ -1,6 +1,8 @@
 // Render a deterministic Normal difficulty run through the real game code.
 // node tools/render-week.cjs quick out.gif    (silent, abbreviated)
-// node tools/render-week.cjs reel out.mp4     (highlights from all three weeks)
+// node tools/render-week.cjs tour out.gif     (silent, weeks four to six)
+// node tools/render-week.cjs reel out.mp4     (highlights from all six weeks)
+// node tools/render-week.cjs posters          (still frames for Arts)
 // node tools/render-week.cjs songID out.mp4 (one complete performance)
 // Requires @napi-rs/canvas, FFmpeg and a fresh output path. No audio device.
 'use strict';
@@ -14,8 +16,11 @@ const root=join(__dirname,'..');
 // to both a video frame and a 48 kHz sample. There is no cumulative drift.
 const selections={
   quick:[['hot',3,4],['turn',2,3],['velvet',2,4]],
+  tour:[['lace',12,14],['undertow',4,6],['glow',60,62]],
   reel:[['hot',2,6],['zero',12,16],['sign',48,54],['turn',8,12],
-        ['rail',12,16],['red',48,54],['velvet',2,6],['flash',36,40],['encore',58,67]]
+        ['rail',12,16],['red',48,54],['velvet',2,6],['flash',36,40],['encore',58,66],
+        ['lace',8,12],['bank',12,16],['overtime',8,12],['salt',8,12],['cut',8,12],
+        ['undertow',38,42],['dream',8,12],['moon',36,40],['glow',56,64]]
 };
 function cuts(mode,fps){
   const single=Charts.list.find(s=>s.id===mode);
@@ -38,12 +43,22 @@ function replay(id,images,ctx){
 }
 
 async function render(mode,destination) {
-  const silent=mode==='quick',fps=silent?20:60,w=silent?640:1280,h=w*9/16;
+  if(mode==='posters'){
+    for(const [scene,name] of [['rink','Roller-Rink'],['eclipse','Afterglow']]){
+      const plate=await loadImage(join(root,Stage.files[scene]));
+      const canvas=createCanvas(plate.width,plate.height);
+      Stage.backdrop(canvas.getContext('2d'),{[scene]:plate},scene,0);
+      require('node:fs').writeFileSync(join(root,'art','showcase',name+'.png'),canvas.toBuffer('image/png'));
+    }
+    return;
+  }
+  const silent=mode==='quick'||mode==='tour',fps=silent?20:60,w=silent?640:1280,h=w*9/16;
   const clips=cuts(mode,fps);
-  if(!clips || !destination)throw Error('Choose quick, reel or a song ID and a new output filename');
+  if(!clips || !destination)throw Error('Choose quick, tour, reel or a song ID and a new output filename');
   const images={};
-  await Promise.all(Object.entries(Stage.files).map(async([key,file])=>{
-    images[key]=await loadImage(join(root,file));
+  const keys=new Set(clips.flatMap(([id])=>Stage.needed(Charts.list.find(s=>s.id===id))));
+  await Promise.all([...keys].map(async key=>{
+    images[key]=await loadImage(join(root,Stage.files[key]));
   }));
   const c=createCanvas(w,h).getContext('2d');c.scale(w/1600,h/900);
   const args=['-n','-nostdin','-v','error','-f','rawvideo','-pix_fmt','rgba','-s',w+'x'+h,

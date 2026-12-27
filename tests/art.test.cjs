@@ -16,8 +16,8 @@ function dims(file){
   return [png.readUInt32BE(16),png.readUInt32BE(20)];
 }
 
-test('the seven concept loops step through four drawings, wrap, and resume from each cel',()=>{
-  assert.equal(Gallery.sheets.length,7);
+test('the eleven concept loops step through four drawings, wrap, and resume from each cel',()=>{
+  assert.equal(Gallery.sheets.length,11);
   for(const [i,s] of Gallery.sheets.entries()){
     const frames=Array.from({length:24},(_,f)=>Gallery.index(i,f/12));
     assert.equal(new Set(frames).size,4);
@@ -48,7 +48,7 @@ test('the stage uses independent four-cel sheets and every crop fits its atlas',
       if(x!==undefined)assert.ok(x>=l && x<=r && z>0);
     }
   }
-  assert.doesNotMatch(contents('index.html').toString(),/portraits|madame-vox/i);
+  assert.doesNotMatch(contents('index.html').toString(),/portraits\/.*\.png|madame-vox/i);
 });
 
 test('every camera phrase follows the side actually singing on each difficulty',()=>{
@@ -132,6 +132,6 @@ test('each level can render with just its own backdrop, current cast, and HUD',(
       assert.ok(!files.includes('vox-wind')&&!files.includes('vox-notes'));
     }
   }
-  assert.equal(scene.size,9);
+  assert.equal(scene.size,18);
   assert.deepEqual(new Set(Object.keys(Stage.files)),all);
 });

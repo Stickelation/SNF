@@ -51,7 +51,7 @@ test('one start time survives seeking, mute, solo, pause, resume and track chang
   await assert.rejects(desk.decode(['AQ==','Ag==','Aw=='],96000),/length/);
 });
 
-for(const song of Charts.list.filter(s=>s.week)){
+for(const song of Charts.list){
   test('lossless '+song.name+' channels have the right label, layout, depth, clock and length',()=>{
     const src=readFileSync(join(__dirname,'..',song.src.replace('.wav','.parts.js')),'ascii');
     const begin='Soundcheck.receive("'+song.id+'",';
@@ -83,7 +83,7 @@ for(const song of Charts.list.filter(s=>s.week)){
 
 test('the A/B export preserves every signed 16-bit sample in L and R, including silence',()=>{
   const desk=new Mixer.Desk(new Context());
-  for(const {id,samples,src} of Charts.list.filter(s=>s.week)){
+  for(const {id,samples,src} of Charts.list){
     // The public build has the stereo master. The studio also has isolated takes.
     const folder=join(__dirname,'..','source','mixes',id);
     const master=existsSync(folder)?null:readFileSync(join(__dirname,'..',src));

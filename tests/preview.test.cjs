@@ -51,8 +51,8 @@ test('each count-in is exactly four beats and has a pickup on each beat',()=>{
 
 test('listening desk includes only silent WAVs in preview mode',async()=>{
   const {silentParts,tracks}=await import('../tools/silent-tracks.mjs');
-  assert.equal(silentParts.size,9);
-  for(const song of Charts.list.filter(s=>s.week)){
+  assert.equal(silentParts.size,19);
+  for(const song of Charts.list){
     const name=song.src.replace('.wav','.parts.js');
     const load=silentParts.get(name);
     assert.ok(load);

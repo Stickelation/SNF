@@ -154,13 +154,13 @@ test('a short accent on another lane returns to the ongoing hold before resting'
   }
 });
 
-test('three acts, three distinct songs per rival and one player voice',()=>{
+test('six acts, three distinct songs per rival and one player voice',()=>{
   const weeks=new Set(Charts.list.map(s=>s.week));
-  assert.deepEqual(weeks,new Set([0,1,2,3]));
-  for(const week of [1,2,3]){
+  assert.deepEqual(weeks,new Set([0,1,2,3,4,5,6]));
+  for(const week of [1,2,3,4,5,6]){
     const set=Charts.list.filter(s=>s.week===week);
     assert.equal(set.length,3);
-    assert.deepEqual(new Set(set.map(s=>s.rival)),new Set([['air','flux','vox'][week-1]]));
+    assert.deepEqual(new Set(set.map(s=>s.rival)),new Set([['air','flux','vox','roxy','jaw','luma'][week-1]]));
     assert.equal(new Set(set.map(s=>s.src)).size,3);
     assert.ok(set[0].bpm<set[1].bpm&&set[1].bpm<set[2].bpm);
     for(const s of set){

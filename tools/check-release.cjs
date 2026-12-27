@@ -26,22 +26,28 @@ function links(file){
   }
 }
 for(const entry of readdirSync(root).filter(s=>s.endsWith('.html')))links(entry);
-for(const file of ['ui/game.css','ui/soundcheck.css','preview/style.css','art/portraits/reel.css'])links(file);
-for(const sheet of require(join(root,'art/portraits/reel.js')).sheets){
+for(const file of ['ui/game.css','ui/arts.css','ui/soundcheck.css','preview/style.css','art/portraits/reel.css'])links(file);
+const {sheets}=require(join(root,'art/portraits/reel.js'));
+assert.equal(sheets.length,11);
+for(const sheet of sheets){
   asset('art/portraits/'+sheet.file+'.png');asset('art/portraits/loops/'+sheet.file+'.gif');
 }
-for(const name of ['menu/On-the-Dial.wav','menu/On-the-Dial.mp3','demos/01-Hot-Mic.mp3','demos/02-Channel-Zero.mp3'])asset('music/'+name);
+for(const name of ['effects/Needle.wav','menu/On-the-Dial.wav','menu/On-the-Dial.mp3','demos/01-Hot-Mic.mp3','demos/02-Channel-Zero.mp3'])asset('music/'+name);
 for(const file of Object.values(Stage.files))asset(file);
-for(const name of ['pencil','stickers','lineup','guest-lineup','broadcast','decks','faces'])asset('art/menu/'+name+'.png');
-assert.equal(Charts.list.length,10);
+for(const name of ['pencil','stickers','lineup','guest-lineup','tour-lineup','arts','broadcast','decks','faces','frequency','speakers'])asset('art/menu/'+name+'.png');
+for(const name of ['00-cast','01-zip','02-dead-air','03-vee','04-madame-vox','05-vox-notes'])asset('art/concepts/'+name+'.png');
+for(const name of ['Roller-Rink','Afterglow'])asset('art/showcase/'+name+'.png');
+assert.equal(Charts.list.length,19);
+assert.deepEqual(Array.from({length:7},(_,i)=>Charts.list.filter(s=>s.week===i).length),[1,3,3,3,3,3,3]);
+assert.equal(new Set(Charts.list.map(song=>song.id)).size,19);
+let runs=0;
 for(const song of Charts.list){
   asset(song.src);asset(song.countIn);asset(song.src.replace('.wav','.mp3'));
-  if(song.week){
-    const part=song.src.replace('.wav','.parts.js');
-    asset(part);
-    const script=read(part);
-    assert.ok(script.startsWith('Soundcheck.receive("'+song.id+'",["ZkxhQ'));
-  }
+  const part=song.src.replace('.wav','.parts.js');
+  asset(part);
+  const script=read(part);
+  assert.ok(script.startsWith('Soundcheck.receive("'+song.id+'",["ZkxhQ'),part);
+  assert.equal(script.split('"ZkxhQ').length,4,part+' must contain three lossless parts');
   for(let level=0;level<3;level++){
     const chart=Charts.build(song.id,level);
     const sample=Replay.performance(chart);
@@ -49,6 +55,7 @@ for(const song of Charts.list){
     assert.equal(result.hits,song.hits);
     assert.equal(result.misses+result.drops+result.strays,0);
     assert.equal(result.accuracy,100);
+    runs++;
   }
 }
-console.log(checked.size+' local paths, 30 full runs, all callers and players accounted for');
+console.log(checked.size+' local paths, '+runs+' full runs, all callers and players accounted for');

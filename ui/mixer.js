@@ -87,24 +87,26 @@ const Mixer=(()=>{
     volume(value){
       this.master.gain.setTargetAtTime(value,this.context.currentTime,.006);
     }
-    play(){
+    // A live note and a continuous part use the same stereo placement.
+    connect(node,i){
+      const fader=this.channels[i];
+      if(!i){node.connect(fader);return;}
+      const stereo=this.context.createChannelMerger(2);
+      pan[i].forEach((level,k)=>{
+        const gain=this.context.createGain();
+        gain.gain.value=level;
+        node.connect(gain);gain.connect(stereo,0,k);
+      });
+      stereo.connect(fader);
+    }
+    play(count=3){
       if(this.playing||!this.ready)return;
       if(this.offset>=this.duration)this.offset=0;
       const ctx=this.context;
-      this.nodes=this.buffers.map((buffer,i)=>{
+      this.nodes=this.buffers.slice(0,count).map((buffer,i)=>{
         const source=ctx.createBufferSource();
         source.buffer=buffer;
-        const fader=this.channels[i];
-        if(!i)source.connect(fader);
-        else{
-          const stereo=ctx.createChannelMerger(2);
-          pan[i].forEach((level,k)=>{
-            const gain=ctx.createGain();
-            gain.gain.value=level;
-            source.connect(gain);gain.connect(stereo,0,k);
-          });
-          stereo.connect(fader);
-        }
+        this.connect(source,i);
         return source;
       });
       // Schedule only after all three graphs exist.
@@ -134,6 +136,6 @@ const Mixer=(()=>{
       }
     }
   }
-  return {Desk,rate,presets,wave};
+  return {Desk,rate,presets,wave,bytes};
 })();
 if(typeof module!=='undefined')module.exports=Mixer;

@@ -15,9 +15,28 @@ test('breaks require two full seconds between voices, never intros, overlaps or 
   ]),[{start:10,end:12}]);
 });
 
+test('weeks four through six keep a steady tempo and leave room only for one middle break',()=>{
+  for(const song of Charts.list.filter(s=>s.week>=4)){
+    const chart=Charts.build(song.id);
+    assert.ok(chart.breaks.length<=1);
+    let stop=0;
+    for(const n of chart.notes){
+      assert.ok(Math.abs(n.frame-48000*n.tick*15/song.bpm)<=.5001);
+      if(stop && n.t-stop>.35){
+        const center=(stop+n.t)/2/song.duration;
+        assert.ok(center>.4&&center<.6);
+        assert.ok(Math.abs(n.t-stop-chart.period*8)<.001);
+      }
+      stop=Math.max(stop,n.voicedUntil);
+    }
+    assert.ok(song.duration-stop<song.duration/song.bars);
+  }
+});
+
 test('the break sign clears by the first visible arrow on each difficulty, even on a seek',()=>{
   const expected={tutorial:[],hot:[54.57],zero:[29.97,74.77],sign:[39.5],turn:[47.65],
-    rail:[52.92,66.75],red:[],velvet:[60],flash:[44.97],encore:[35.98]};
+    rail:[52.92,66.75],red:[],velvet:[60],flash:[44.97],encore:[35.98],
+    lace:[42.86],bank:[],overtime:[],salt:[],cut:[45.88],undertow:[],dream:[],moon:[56.36],glow:[]};
   for(const song of Charts.list)for(const level of [0,1,2]){
     const chart=Charts.build(song.id,level);
     const replay=Replay.performance(chart);

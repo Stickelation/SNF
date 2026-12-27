@@ -6,14 +6,22 @@
   <meta name="theme-color" content="#000000">
   <title>Saturday Night Frequency</title>
   <link rel="stylesheet" href="ui/game.css">
+  <link rel="stylesheet" href="ui/arts.css">
   <link rel="preload" href="art/menu/frequency.png" as="image">
   <link rel="preload" href="art/menu/speakers.png" as="image">
   <script defer src="ui/type.js"></script>
   <script defer src="ui/score.js"></script>
   <script defer src="ui/charts.js"></script>
   <script defer src="ui/battle.js"></script>
+  <script defer src="ui/rink.js"></script>
+  <script defer src="ui/trails.js"></script>
   <script defer src="ui/stage.js"></script>
+  <script defer src="ui/mixer.js"></script>
+  <script defer src="ui/live.js"></script>
   <script defer src="ui/round.js"></script>
+  <script defer src="art/portraits/reel.js"></script>
+  <script defer src="ui/arts.js"></script>
+  <script defer src="ui/saves.js"></script>
   <script defer src="ui/game.js"></script>
 </head>
 <body>
@@ -31,6 +39,10 @@
   <section id="story" hidden aria-label="Story mode">
     <div class="info-strip"><span id="week-score"></span><span id="chapter"></span></div>
     <div class="billboard" aria-label="Dead Air, Zip and Vee">
+      <svg class="eye-whites" viewBox="0 0 512 540" aria-hidden="true" fill="white">
+        <path d="M312 132Q335 127 359 143L358 163Q318 167 312 132M373 164Q371 150 382 138L389 142L381 164Z"/>
+        <path d="M321 203Q346 196 369 213L367 230Q324 233 321 203M383 232Q381 218 390 207L399 209L392 232Z"/>
+      </svg>
       <div class="drawing rival"></div><div class="drawing hero"></div><div class="drawing partner"></div>
     </div>
     <div id="tracklist"></div><div id="week-list"></div>
@@ -58,9 +70,29 @@
     <div class="pencil"></div>
     <div class="settings"></div>
   </section>
-  <section hidden id="merch" aria-label="Merch">
+  <section hidden id="arts" aria-label="Arts">
     <div class="pencil"></div>
-    <div id="goodies"></div>
+    <div class="art-bar">
+      <img src="art/menu/arts.png" alt="Arts">
+      <nav aria-label="Collections"></nav>
+    </div>
+    <div class="art-desk">
+      <div class="art-frame">
+        <button id="enlarge" aria-label="View artwork full size" aria-expanded="false"></button>
+        <button id="art-motion" aria-label="Pause animation" hidden></button>
+      </div>
+      <div class="art-info">
+        <div id="art-count"></div>
+        <h2 id="art-name" aria-live="polite"></h2>
+        <p id="art-sub"></p>
+        <div id="art-actions"></div>
+      </div>
+    </div>
+    <div class="art-strip">
+      <button id="art-prev" aria-label="Previous artwork">‹</button>
+      <div id="art-roll"></div>
+      <button id="art-next" aria-label="Next artwork">›</button>
+    </div>
   </section>
   <section hidden id="play" aria-label="Rhythm stage">
     <canvas width="1600" height="900" aria-label="Hit the arrows on your side as they cross the top row"></canvas>
