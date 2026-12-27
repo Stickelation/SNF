@@ -1,4 +1,4 @@
-# Saturday Night Frequency · V1
+# Saturday Night Frequency · V1.1
 
 [Download the game](https://github.com/Stickelation/SNF/releases/latest) · Extract the entire ZIP and launch `SNF/index.html`.
 
@@ -13,8 +13,8 @@ Music defaults to 70%. Browsers that block autoplay wait for a click or keypress
 Play as **Zip** on the four right-hand lanes. The rival sings first on the left. Vee dances between the two. Follow the calls, answer them and hold the longer vowels through the ends of their trails.
 
 1. **Dead Air** takes over a pirate station. Bass guitar, breakbeats and a low baritone lead up to a double-time battle on the tower.
-2. **Flux** hijacks a night train. The rhythm swings on the platform, tightens in the carriage and races through the tunnel.
-3. **Madame Vox** takes the headline slot. Vee’s mom starts with open vowels over disco brass and ends with a 160 BPM duet.
+2. **Flux** hijacks a night train. The high, clipped **Pixel Pop** voice rides a swinging beat on the platform and races through the tunnel.
+3. **Madame Vox** takes the headline slot. With **Marquee**, Vee’s mom belts over disco brass and carries a wide vibrato into the 160 BPM duet.
 
 | Week | Song | Stage | BPM | Time | Rival notes | Zip notes | Zip holds |
 | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: |
