@@ -33,7 +33,8 @@ Left and Right choose difficulty. Press Enter to begin. Esc goes back.
 Listen for the rival, then answer as Zip. Play the four lanes on the right.
 Use the left, down, up, and right arrow keys or D F J K. Press when the arrow
 hits its target. Keep a long note held until its tail meets the target.
-If you miss the arrow, a short scratch takes the place of that syllable.
+Zip sings along with the recording. Miss an arrow and you hear a scratch
+that cuts off the rest of that syllable. The next note stays in time.
 During BREAK! relax your hands and look for the next call.
 Enter pauses or resumes. Pick Restart Song to retry the current song.
 R also retries with the default controls. Esc leaves the stage.

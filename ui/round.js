@@ -196,8 +196,7 @@ const Round = (() => {
   function down(source,lane,event){
     if(!['intro','playing'].includes(state) || inputs.has(source))return;
     inputs.set(source,lane);
-    const note=run.press(lane,eventTime(event));
-    if(note)audio.hit(note);
+    run.press(lane,eventTime(event));
     if(run.failed)lose();
   }
   function up(source,event){

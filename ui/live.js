@@ -34,8 +34,7 @@ const LiveTrack=((Mixer)=>{
   class Track {
     constructor(){
       this.playId=0;
-      this.notes=new Map();
-      this.sounding=new Set();
+      this.cuts=[];
       this.seq=0;
     }
     async prepare(song,volume){
@@ -56,87 +55,78 @@ const LiveTrack=((Mixer)=>{
     }
     get currentTime(){return this.desk.position;}
     async play(){
+      if(this.closed||this.desk.playing)return;
       const rev=++this.playId,desk=this.desk;
-      if(desk.context.state!=='running')await desk.context.resume();
+      if(desk.context.state!=='running'){
+        this.starting=true;
+        try{await desk.context.resume();}
+        finally{if(rev===this.playId)this.starting=false;}
+      }
       if(rev!==this.playId||this.closed||desk.playing)return;
-      // Only the band and rival run continuously. A short note can finish
-      // before the hit window closes, so muting Zip on expiry would be too late.
-      desk.play(2);
+      // All three recordings share Soundcheck's clock. Inputs only affect
+      // judgement and animation unless a note actually fails.
+      desk.play();
       desk.nodes[0].onended=()=>{
         if(rev===this.playId&&desk.playing)this.onended?.();
       };
-      for(const [n,cue] of this.notes)this.schedule(n,cue);
+      for(const cut of this.cuts)this.interrupt(cut);
     }
-    schedule(n,cue){
-      const desk=this.desk,ctx=desk.context;
-      const start=desk.time+cue.begin-desk.offset;
-      const elapsed=Math.max(0,desk.offset-cue.begin);
-      const length=(n.stop-n.frame)/Mixer.rate-elapsed;
-      if(length<=0){this.notes.delete(n);return;}
-      const src=ctx.createBufferSource();
-      src.buffer=desk.buffers[2];
-      const fader=ctx.createGain();
-      src.connect(fader);desk.connect(fader,2);
-      cue.src=src;cue.fader=fader;
-      this.sounding.add(src);
-      src.onended=()=>{
-        this.sounding.delete(src);
-        src.disconnect();fader.disconnect();
-        if(this.notes.get(n)?.src===src)this.notes.delete(n);
-      };
-      // Never read through a boundary into a different syllable, even when
-      // a late but valid tap arrives after a fast sixteenth has ended.
-      const when=Math.max(ctx.currentTime,start,desk.time);
-      if(elapsed>0){
-        fader.gain.setValueAtTime(0,when);
-        fader.gain.linearRampToValueAtTime(1,when+.003);
+    interrupt({from,to}){
+      const {channels,context,time,offset}=this.desk;
+      // The output clock can trail the audio being rendered. Never move a
+      // late interruption into the next syllable to make up for that delay.
+      const start=Math.max(context.currentTime,time+Math.max(0,from-offset));
+      const end=time+(to-offset);
+      // A nearly finished syllable may have as little as one sample left.
+      // Leave at least 1 ms for each ramp and the silence between them.
+      if(end-start<.003)return;
+      const gain=channels[2].gain;
+      const fade=Math.min(.004,(end-start)/3);
+      if(from<=offset){
+        // Resuming inside a muted vowel must not replay its attack.
+        gain.setValueAtTime(0,start);
+      }else{
+        // Hold full volume through the gap from any previous interruption.
+        gain.linearRampToValueAtTime(1,start);
+        gain.linearRampToValueAtTime(0,start+fade);
       }
-      src.start(when,n.frame/Mixer.rate+elapsed,length);
-    }
-    hit(n){
-      const desk=this.desk;
-      if(!n?.side||this.notes.has(n)||this.closed||!desk.playing)return;
-      const now=desk.context.currentTime;
-      const begin=Math.max(n.frame/Mixer.rate,desk.offset+now-desk.time);
-      // If two close inputs bunch up, give the next syllable a clean onset.
-      for(const [prior,cue] of this.notes){
-        if(prior.frame<n.frame && cue.begin+(prior.stop-prior.frame)/Mixer.rate>begin)
-          this.fade(prior,desk.time+begin-desk.offset);
-      }
-      const cue={begin};
-      this.notes.set(n,cue);this.schedule(n,cue);
-    }
-    fade(n,at){
-      const cue=this.notes.get(n);
-      if(!cue)return;
-      this.notes.delete(n);
-      if(!cue.src)return;
-      const gain=cue.fader.gain;
-      gain.cancelScheduledValues(at);
-      gain.setTargetAtTime(0,at,.002);
-      cue.src.stop(at+.01);
+      gain.linearRampToValueAtTime(0,end-fade);
+      gain.linearRampToValueAtTime(1,end);
     }
     miss(n,kind){
-      if(kind==='drop')this.fade(n,this.desk.context.currentTime);
-      if(kind!=='late'||!this.fx||this.closed)return;
-      // One short scratch for an expired head. A stray tap doesn't consume
-      // the real note. A broken hold only cuts the remaining vowel.
+      if(this.closed||(!this.desk.playing&&!this.starting)||(kind!=='late'&&kind!=='drop'))return;
+      // Keep the bounds in song time across pauses. Some fast notes have
+      // already finished by the time their hit window closes.
+      const from=Math.max(this.currentTime,n.frame/Mixer.rate),to=n.stop/Mixer.rate;
+      if(from<to){
+        const cut={from,to};
+        this.cuts.push(cut);
+        // The first frame after a pause can expire a note while the device
+        // is still waking up. play() applies the cut once its clock is set.
+        if(this.desk.playing)this.interrupt(cut);
+      }
+      // A missed head scratches once. Dropping a hold only cuts its tail.
+      if(kind!=='late'||!this.fx)return;
       this.fx.currentTime=0;
       this.fx.playbackRate=[1.09,1,1.16,.98][this.seq++%4];
       this.fx.play().catch(()=>{});
     }
     pause(failed=false){
       this.playId++;
+      this.starting=false;
       if(!failed)this.fx?.pause();
       this.desk?.pause();
-      // A fading cue can already have left the note map. Stop it too.
-      for(const cue of this.notes.values())cue.src=null;
-      for(const src of this.sounding){src.stop();src.disconnect();}
-      this.sounding.clear();
+      if(this.cuts.length){
+        const {channels,offset,context}=this.desk;
+        const gain=channels[2].gain;
+        gain.cancelScheduledValues(0);
+        gain.setValueAtTime(1,context.currentTime);
+        this.cuts=this.cuts.filter(cut=>cut.to>offset);
+      }
     }
     dispose(){
       this.closed=true;this.pause();
-      this.notes.clear();
+      this.cuts.length=0;
       this.onended=this.onerror=null;
       if(this.desk){
         this.desk.clear();this.desk.master.disconnect();

@@ -1,4 +1,4 @@
-# Saturday Night Frequency · V1.3
+# Saturday Night Frequency · V1.3.1
 
 [Download the game](https://github.com/Stickelation/SNF/releases/latest) · Extract the entire ZIP and launch `SNF/index.html`.
 
@@ -60,7 +60,11 @@ When **BREAK!** appears, the band keeps playing and both singers rest. Leave you
 
 ### Timing and score
 
-A hit within 45 ms earns 350 points. A hit within 91 ms earns 200. The remaining window earns 100. A completed hold adds 100. A broken hold keeps the head points, loses the bonus and breaks your streak. Wrong keys near a player note count as misses. You can tap during a rest. If a note passes untouched, Zip skips that syllable and you hear a short scratch. The band and rival continue. Releasing a hold too early cuts the vowel short. When the green health bar runs out, Zip drops his mic and Vee tears up. Choose Retry or Back on the Off Air screen. The tutorial lets you practice without failing.
+A hit within 45 ms earns 350 points. A hit within 91 ms earns 200. The remaining window earns 100. A completed hold adds 100. A broken hold keeps the head points, loses the bonus and breaks your streak. Wrong keys near a player note count as misses. You can tap during a rest.
+
+Zip sings in time with the recording, even when you hit a little early or late. If a note passes untouched, you hear a short scratch and the rest of that syllable fades out. If the syllable is over or has less than 3 ms left, you hear just the scratch. The next note, the rival and the band stay in time. Releasing a hold too early cuts the vowel short.
+
+When the green health bar runs out, Zip drops his mic and Vee tears up. Choose Retry or Back on the Off Air screen. The tutorial lets you practice without failing.
 
 | Difficulty | Hit window | Early release allowance |
 | --- | ---: | ---: |
@@ -120,7 +124,7 @@ The local game is written in plain HTML, CSS and JavaScript with Canvas 2D. Game
 | [ui/charts.js](ui/charts.js) | Finger patterns, song timeline and camera cues |
 | [ui/battle.js](ui/battle.js) | Scoring, holds, health, poses and camera easing |
 | [ui/round.js](ui/round.js) | Game audio clock, keyboard, touch, retries and results |
-| [ui/live.js](ui/live.js) | Per-note vocals, hold releases and the scratch effect |
+| [ui/live.js](ui/live.js) | Continuous vocals, hold releases and the scratch effect |
 | [ui/stage.js](ui/stage.js) | Eighteen scenes, sprite crops, HUD and effects |
 | [ui/rink.js](ui/rink.js) and [ui/trails.js](ui/trails.js) | The moving coaster, gumball machine and star trails |
 | [ui/mixer.js](ui/mixer.js) and [ui/soundcheck.js](ui/soundcheck.js) | Three synchronized channels, transport, soloing and WAV export |
