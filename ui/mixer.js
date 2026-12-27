@@ -87,7 +87,7 @@ const Mixer=(()=>{
     volume(value){
       this.master.gain.setTargetAtTime(value,this.context.currentTime,.006);
     }
-    // A live note and a continuous part use the same stereo placement.
+    // Keep the band in stereo and place each mono voice in the mix.
     connect(node,i){
       const fader=this.channels[i];
       if(!i){node.connect(fader);return;}
@@ -99,11 +99,11 @@ const Mixer=(()=>{
       });
       stereo.connect(fader);
     }
-    play(count=3){
+    play(){
       if(this.playing||!this.ready)return;
       if(this.offset>=this.duration)this.offset=0;
       const ctx=this.context;
-      this.nodes=this.buffers.slice(0,count).map((buffer,i)=>{
+      this.nodes=this.buffers.map((buffer,i)=>{
         const source=ctx.createBufferSource();
         source.buffer=buffer;
         this.connect(source,i);

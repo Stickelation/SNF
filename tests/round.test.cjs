@@ -42,7 +42,6 @@ function harness(options={}) {
       this.src=song.src;this.volume=volume;
       return new Promise(resolve=>this.onloadeddata=resolve);
     }
-    hit(n){this.calls.push(['hit',n]);}
     miss(n,kind){this.calls.push([kind,n]);}
     dispose(){
       this.pause();delete this.src;
@@ -138,6 +137,8 @@ for(const week of [1,2,3,4,5,6])for(const [level,offset] of [[0,-125],[1,0],[2,1
       max.push(h.run.chart.notes.filter(n=>n.side).reduce((score,n)=>score+350+(n.end>n.t?100:0),0));
       h.perfect(i?arrows:keys);
       assert.equal(h.run.misses,0);
+      assert.deepEqual(h.track.calls,[]);
+      assert.equal(h.track.plays,1);
       assert.equal(h.run.score,max[i]);assert.equal(h.run.accuracy,100);
       assert.equal(h.frames.size,0);
       h.finish(); // a duplicate ended event cannot write a second score
@@ -287,13 +288,14 @@ test('the pause button restarts only the current story track and keeps completed
   h.key('Escape');
 });
 
-test('one expired head reaches the scratch control, and a new hit still triggers the voice',async()=>{
+test('only the missed head interrupts the recording, hits either side stay on the song clock',async()=>{
   const h=harness();h.start('tutorial');await h.ready();h.play();
   const [one,two,three]=h.run.notes.filter(n=>n.side);
   h.at(one.t);h.key(keys[one.lane]);h.up(keys[one.lane]);
   h.at(two.t+h.run.window+.01);h.tick();h.tick();
   h.at(three.t);h.key(keys[three.lane]);h.up(keys[three.lane]);
-  assert.deepEqual(h.track.calls.map(([kind,n])=>[kind,n.frame]),[['hit',one.frame],['late',two.frame],['hit',three.frame]]);
+  assert.equal(h.run.hits,2);
+  assert.deepEqual(h.track.calls.map(([kind,n])=>[kind,n.frame]),[['late',two.frame]]);
   h.key('Escape');
 });
 
