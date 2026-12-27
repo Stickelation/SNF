@@ -63,3 +63,26 @@ test('listening desk includes only silent WAVs in preview mode',async()=>{
     for(const data of channels)assert.ok(Buffer.from(data,'base64').equals(tracks.get(song.src)));
   }
 });
+
+test('the preview substitutes silence for the menu, results and looping game-over track',async()=>{
+  const {silentCues,cueLengths}=await import('../tools/silent-tracks.mjs');
+  assert.deepEqual([...silentCues.keys()],['music/effects/Hits.js','music/effects/Off-Air.js']);
+  const unpack=data=>{
+    const script=data.toString('ascii');
+    assert.ok(script.startsWith('Cues.receive(')&&script.endsWith(');\n'));
+    return JSON.parse(script.slice('Cues.receive('.length,-3));
+  };
+  for(const [path,pack] of silentCues){
+    const originals=unpack(read(path)),silent=unpack(pack);
+    assert.deepEqual(Object.keys(originals),Object.keys(silent));
+    for(const [name,text] of Object.entries(originals)){
+      const flac=Buffer.from(text,'base64'),sub=wave(Buffer.from(silent[name],'base64'));
+      assert.equal(flac.toString('ascii',0,4),'fLaC');
+      const header=flac.readBigUInt64BE(18);
+      assert.equal(Number(header>>44n),48000);
+      assert.equal(Number(header&((1n<<36n)-1n))/48000,sub.seconds);
+      assert.equal(sub.seconds,cueLengths.get(path)[name]);
+      assert.ok(sub.data.every(x=>x===0),name);
+    }
+  }
+});

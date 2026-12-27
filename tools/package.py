@@ -6,15 +6,19 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = (
     "index.html", "portraits.html", "pose-lab.html", "soundcheck.html", "ui/*.js", "ui/*.css",
-    "preview/*.js", "preview/*.css", "art/menu/*.png", "art/stage/*.png",
+    "preview/*.js", "preview/*.css", "art/menu/*.png", "art/menu/dial.svg", "art/stage/*.png",
     "art/concepts/*.png", "art/portraits/*.png", "art/portraits/*.js",
     "art/portraits/*.css", "art/portraits/loops/*.gif", "music/menu/*.wav",
     "music/menu/*.mp3", "music/demos/*.mp3", "music/effects/Needle.wav",
+    "music/effects/Hits.js", "music/effects/Off-Air.js",
     "art/showcase/Madame-Vox.gif", "art/showcase/Afterglow.png", "art/showcase/Roller-Rink.png",
     "art/showcase/Signature-Poses.png",
     *(f"music/set{i}/*.{ext}" for i in range(1, 7) for ext in ("wav", "mp3", "parts.js"))
 )
 PLAY = """SATURDAY NIGHT FREQUENCY    /    SIX WEEKS
+
+Play online at https://stickelation.github.io/SNF/ or use this offline copy.
+The website and this folder save scores separately in your browser.
 
 Extract the whole SNF folder. Open index.html in a modern desktop browser.
 Music is on by default. Some browsers wait for a key or click before playing.
@@ -36,6 +40,8 @@ hits its target. Keep a long note held until its tail meets the target.
 Zip sings along with the recording. Miss an arrow and you hear a scratch
 that cuts off the rest of that syllable. The next note stays in time.
 During BREAK! relax your hands and look for the next call.
+Clearing a song plays a bright chord. On a loss, a snap leads into Off Air.
+Pick Retry or Back to leave the loop and play again.
 Enter pauses or resumes. Pick Restart Song to retry the current song.
 R also retries with the default controls. Esc leaves the stage.
 Options > Preferences includes volume, motion and timing adjustment.
@@ -60,7 +66,7 @@ The earlier pose-lab.html includes the first two short demo recordings.
 """
 
 
-def build(out):
+def game_files():
     files = set()
     for rule in CONTENT:
         found = {p for p in ROOT.glob(rule) if p.is_file() and p.resolve().is_relative_to(ROOT)}
@@ -75,10 +81,15 @@ def build(out):
             for tail in ('.wav', '.mp3', '-Count.wav'):
                 if folder / (name + tail) not in files:
                     raise FileNotFoundError(name + tail)
+    return sorted(files)
+
+
+def build(out):
+    files = game_files()
     out.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(out, "x") as package:
         package.writestr("SNF/START HERE.txt", PLAY.replace("\n", "\r\n"), ZIP_DEFLATED)
-        for src in sorted(files):
+        for src in files:
             compression = ZIP_STORED if src.suffix in (".png", ".gif", ".mp3") else ZIP_DEFLATED
             package.write(src, "SNF/" + src.relative_to(ROOT).as_posix(), compression)
     with ZipFile(out) as package:

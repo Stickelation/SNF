@@ -2,6 +2,7 @@
 // by stdin. Refuse to serve anything that doesn't decode back to silence.
 import {execFileSync} from 'node:child_process';
 import Charts from '../ui/charts.js';
+import { prepareCues } from './silent-tracks.mjs';
 
 const binary=process.env.FFMPEG||'ffmpeg';
 function run(input,args){
@@ -21,6 +22,7 @@ function flac(frames,channels){
 }
 
 export function prepare(tracks){
+  prepareCues(seconds=>flac(Math.round(48000*seconds),2));
   const cache=new Map();
   for(const song of Charts.list){
     if(!cache.has(song.samples)){

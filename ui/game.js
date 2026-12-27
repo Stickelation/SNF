@@ -21,7 +21,7 @@ const defaults = () => ({keys:['ArrowLeft','ArrowDown','ArrowUp','ArrowRight'],v
 const saves=Saves.open(window,defaults),data=saves.data;
 let screen='title', cursor=0, mode=0, week=0, sub='root', binding=-1, pending=false;
 let group=2, songIndex=1, filtered=songs.slice(), notifyTimer;
-let wheelAt=0, started=false;
+let wheelAt=0;
 const send = (message) => {
   const note=$('.message');
   note.textContent=message;
@@ -41,18 +41,20 @@ window.addEventListener('storage',event=>{
   if(screen==='free')free();
   if(screen==='story')story();
 });
-function speaker(){
-  const audible=!theme.paused && data.volume>0;
-  $('#speaker').classList.toggle('audible',audible);
-  $('#speaker').setAttribute('aria-label',audible?'Mute music':'Enable music');
-}
 function music(){
   theme.volume=data.volume/100;
+  if(!data.volume)Cues.stop();
   if(screen==='play'||!data.volume)theme.pause();
-  else if(theme.paused)theme.play().then(()=>started=true).catch(speaker);
-  speaker();
+  else if(theme.paused)theme.play().catch(()=>{ /* Retry on the next gesture. */ });
 }
-theme.onplaying=theme.onpause=speaker;
+// Start on load wherever autoplay is allowed. A normal game gesture also
+// unlocks the device before any menu animation, timer or network request.
+function unlock(event){
+  if(screen==='play'||!data.volume||event.ctrlKey||event.altKey||event.metaKey)return;
+  Cues.unlock();
+  if(theme.paused)music();
+}
+for(const type of ['keydown','pointerdown','click'])window.addEventListener(type,unlock,true);
 function mute(){
   if(!theme.paused && data.volume){data.lastVolume=data.volume;data.volume=0;}
   else if(!data.volume)data.volume=data.lastVolume||70;
@@ -68,12 +70,12 @@ function enterPage(id,poseKey){
   cursor=0;
   $$('#game>section').forEach(node=>node.hidden=node.id!==id);
   $('#back').hidden=['title','main'].includes(id);
-  $('#speaker').hidden=!['title','main','options','arts'].includes(id);
   $('#expand').hidden=id==='title';
   $('.message').hidden=true;
   game.classList.toggle('still',!data.motion);
-  document.title=({main:'Menu',options:'Options',free:'Freeplay',story:'Story Mode',arts:'Arts',play:'On air'}[id]||'SNF')+' • Saturday Night Frequency';
-  if(previous!=='title'||id!=='title') music();
+  document.title=id==='title'?'Saturday Night Frequency | Free Rhythm Game':
+    ({main:'Menu',options:'Options',free:'Freeplay',story:'Story Mode',arts:'Arts',play:'On air'}[id]||'SNF')+' • Saturday Night Frequency';
+  music();
   if(choices.includes(id))mode=choices.indexOf(id);
   if(id==='main') mainMenu();
   if(id==='story') story();
@@ -294,6 +296,7 @@ function selectedItem(){
   return $(screen==='free'?'.cassette.chosen':'#'+screen+' .chosen');
 }
 function select(){
+  if(screen==='title'||screen==='main')Cues.select(data.volume/100);
   if(screen==='title')return confirmChoice($('.begin'),()=>enterPage('main'));
   if(screen==='arts')return Arts.zoom();
   if(screen==='options'&&sub==='name')return setName();
@@ -333,7 +336,6 @@ function action(what){
     case 'easier':setDifficulty(-1);break;
     case 'favorite':favorite();break;
     case 'dj':swap();break;
-    case 'sound':mute();break;
     case 'saveName':setName();break;
     case 'fullscreen':(document.fullscreenElement?document.exitFullscreen():game.requestFullscreen()).catch(()=>send('Use your browser full-screen shortcut.'));break;
   }
@@ -343,7 +345,6 @@ game.addEventListener('click',e=>{
   const button=e.target.closest('button,[data-filter]');
   if(button?.dataset.action)return action(button.dataset.action);
   if(screen==='play')return;
-  if(!started&&data.volume)music();
   if(screen==='title')return select();
   if(binding!==-1)return;
   if(button?.dataset.filter!==undefined)return filterGroup(Number(button.dataset.filter));
@@ -398,8 +399,7 @@ window.addEventListener('keydown',e=>{
   if(!['Enter','NumpadEnter','Space','Escape','Backspace','ArrowLeft','ArrowUp','ArrowDown','ArrowRight','KeyM','KeyF','Tab','KeyA','KeyD','KeyS','KeyW','BracketLeft','BracketRight'].includes(k))return;
   e.preventDefault();
   if(e.repeat&&!k.startsWith('Arrow'))return;
-  if(k==='KeyM')return mute();
-  if(!started&&data.volume)music();
+  if(k==='KeyM'&&screen!=='title')return mute();
   if(k==='Escape'||k==='Backspace')return back();
   if(k==='Enter'||k==='NumpadEnter'||k==='Space')return select();
   if(k==='ArrowUp'||k==='KeyW')step(-1);
@@ -429,7 +429,7 @@ function animate(t){
   requestAnimationFrame(animate);
 }
 $$('[data-pixel]').forEach(n=>paint(n,n.dataset.pixel));
-paint($('.begin'),'Press Enter to Begin');
+paint($('.begin'),matchMedia('(pointer:coarse)').matches?'Tap to Begin':'Press Enter to Begin');
 $('.album-label').innerHTML=ink('SOUND')+ink('CHECK');
 $('#marquee').innerHTML=Array.from({length:7},(_,i)=>'<div>'+pixel((['STAY ON THE AIR   ','ZIP AND VEE   ','DEAD AIR ON THE MIC   '][i%3]).repeat(4)).repeat(2)+'</div>').join('');
 const page=location.hash.slice(1);
@@ -438,10 +438,9 @@ if(requested>=0)songIndex=requested;
 const posePage=/^poses(?:-([a-z]+))?$/.exec(page);
 if(posePage)enterPage('arts',posePage[1]||'air');
 else enterPage(requested>=0?'free':choices.includes(page)?page:'title');
-music();
 requestAnimationFrame(animate);
-// Let the title paint first, then decode the sheets used by later screens.
-const sheets=['pencil','stickers','lineup','guest-lineup','tour-lineup','arts','broadcast','decks','faces'].map(name=>{
+// Warm only the first menu. The other screens load their own art on demand.
+const sheets=['pencil','stickers','arts'].map(name=>{
   const image=new Image();
   image.fetchPriority='low';
   image.src='art/menu/'+name+'.png';

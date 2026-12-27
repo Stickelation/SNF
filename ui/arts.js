@@ -152,7 +152,8 @@ const Arts=(()=>{
     if(item.id==null && !item.sheets)links.unshift(['Save PNG',item.poster||item.src,true]);
     for(const [name,url,save] of links){
       const a=document.createElement('a');
-      a.href=url;a.textContent=name;
+      // The site displays lighter sheets but retains the original downloads.
+      a.href=save?url.replace(/\.webp$/,'.png'):url;a.textContent=name;
       if(save)a.download='';
       $('#art-actions').append(a);
     }
