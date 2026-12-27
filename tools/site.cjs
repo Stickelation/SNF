@@ -5,7 +5,6 @@ const {resolve,dirname,join}=require('node:path');
 const {mkdirSync,readFileSync,writeFileSync,copyFileSync,readdirSync,statSync}=require('node:fs');
 const {execFileSync}=require('node:child_process');
 const assert=require('node:assert/strict');
-const {createCanvas,loadImage}=require('@napi-rs/canvas');
 const source=resolve(__dirname,'..');
 const output=resolve(process.argv[2]||'build/site');
 const home='https://stickelation.github.io/SNF/';
@@ -13,6 +12,11 @@ const pages=['index.html','soundcheck.html','portraits.html'];
 const pageURL=file=>home+(file==='index.html'?'':file);
 
 function metadata(html,file){
+  // Put the policy before the first resource. Keep it out of the offline
+  // edition, where browsers give local files different origin semantics.
+  const policy="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; worker-src 'none'";
+  html=html.replace('<meta charset="utf-8">','<meta charset="utf-8">\n  <meta http-equiv="Content-Security-Policy" content="'+policy+'">\n  <meta name="referrer" content="no-referrer">');
+  assert.ok(html.includes('http-equiv="Content-Security-Policy"'),file+' needs an early content policy');
   if(!pages.includes(file))return html.replace('</head>','<meta name="robots" content="noindex,follow">\n</head>');
   const url=pageURL(file);
   const title=html.match(/<title>([^<]+)<\/title>/)[1];
@@ -44,6 +48,7 @@ function metadata(html,file){
 }
 
 async function build(){
+  const {createCanvas,loadImage}=require('@napi-rs/canvas');
   mkdirSync(output,{recursive:true});
   assert.deepEqual(readdirSync(output).filter(f=>f!=='.git'),[],'Choose an empty site directory');
   const python=process.env.PYTHON||(process.platform==='win32'?'python':'python3');
@@ -94,4 +99,5 @@ async function build(){
     (f.startsWith('ui/')&&f.endsWith('.js')&&!['ui/replay.js','ui/soundcheck.js'].includes(f)));
   console.log('Title files including the entire menu track / '+(boot.reduce((sum,key)=>sum+sizes.get(key),0)/1e6).toFixed(2)+' MB');
 }
-build().catch(error=>{console.error(error);process.exitCode=1;});
+if(require.main===module)build().catch(error=>{console.error(error);process.exitCode=1;});
+module.exports={metadata};
